@@ -1,0 +1,17 @@
+{
+  "name": "@none/_build",
+  "version": "1.0.0",
+  "description": "**Nothing in this folder ships.** The app is `../prp-command-center.html`, one self-contained file. These scripts fetch reference data, reshape it into JS literals, splice it into the HTML, and then check the result. They are run by hand, not by any build system — there is no build system.",
+  "main": "verify_stage3.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "private": "true",
+  "dependencies": {
+    "puppeteer-core": "^25.5.0"
+  }
+}

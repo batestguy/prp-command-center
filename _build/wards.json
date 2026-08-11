@@ -1,0 +1,414 @@
+[
+ {
+  "lga": "Zaki",
+  "url": "https://www.medianigeria.com/zaki-l-g-a-polling-units-wards/",
+  "wards": [
+   "Alangawari/Kafin/Larabawa",
+   "Bursali",
+   "Gumai",
+   "Katagum",
+   "Mainako",
+   "Maiwa",
+   "Makawa",
+   "Murmur South",
+   "Murmur North",
+   "Sakwa",
+   "Tashena/Gadai"
+  ],
+  "declaredWards": 11,
+  "puExisting": 231,
+  "puNew": 30,
+  "pu": 261
+ },
+ {
+  "lga": "Gamawa",
+  "url": "https://www.medianigeria.com/gamawa-l-g-a-polling-units-wards/",
+  "wards": [
+   "Alagarno/Jadori",
+   "Gadiya",
+   "Gamawa",
+   "Gololo",
+   "Kafin Romi",
+   "Kubdiya",
+   "Raga",
+   "Tarmasuwa",
+   "Tumbi",
+   "Udubo",
+   "Zindi"
+  ],
+  "declaredWards": 11,
+  "puExisting": 256,
+  "puNew": 33,
+  "pu": 289
+ },
+ {
+  "lga": "Itas/Gadau",
+  "url": "https://www.medianigeria.com/itas-gadau-l-g-a-polling-units-wards/",
+  "wards": [
+   "Abdallawa/Magarya",
+   "Bambal",
+   "Bilkicheri",
+   "Buzawa",
+   "Gadau",
+   "Gwarai",
+   "Itas",
+   "Kashuri",
+   "Mashema",
+   "Zubuki"
+  ],
+  "declaredWards": 10,
+  "puExisting": 193,
+  "puNew": 42,
+  "pu": 235
+ },
+ {
+  "lga": "Katagum",
+  "url": "https://www.medianigeria.com/katagum-l-g-a-polling-units-wards/",
+  "wards": [
+   "Bulkachuwa/Dagaro",
+   "Buskuri",
+   "Chinade",
+   "Gambaki/Bidir",
+   "Madachi/Gangai",
+   "Madangala",
+   "Madara",
+   "Nasarawa Bakin Kasuwa",
+   "Ragwam/Magonshi",
+   "Tsakuwa Kofar Gabas/Kofar Kuka",
+   "Yayu"
+  ],
+  "declaredWards": 11,
+  "puExisting": 274,
+  "puNew": 90,
+  "pu": 364
+ },
+ {
+  "lga": "Jama'are",
+  "url": "https://www.medianigeria.com/jamaare-l-g-a-polling-units-wards/",
+  "wards": [
+   "Jama'are A",
+   "Jama'are B",
+   "Jama'are C",
+   "Jama'are D",
+   "Dogon Jeji A",
+   "Dogon Jeji B",
+   "Dogon Jeji C",
+   "Galdimari",
+   "Hanafari",
+   "Jurara"
+  ],
+  "declaredWards": 3,
+  "puExisting": 105,
+  "puNew": 28,
+  "pu": 133
+ },
+ {
+  "lga": "Shira",
+  "url": "https://www.medianigeria.com/shira-l-g-a-polling-units-wards/",
+  "wards": [
+   "Andubun",
+   "Beli/Gagidaba",
+   "Bukul/Bangire",
+   "Disina",
+   "Faggo",
+   "Kilbori",
+   "Sambuwal",
+   "Shira",
+   "Tsafi",
+   "Tumfafi",
+   "Zubo"
+  ],
+  "declaredWards": 11,
+  "puExisting": 238,
+  "puNew": 1,
+  "pu": 239
+ },
+ {
+  "lga": "Giade",
+  "url": "https://www.medianigeria.com/giade-l-g-a-polling-units-wards/",
+  "wards": [
+   "Chinkani",
+   "Doguwa South",
+   "Doguwa Central",
+   "Giade",
+   "Isawa",
+   "Sabon Sara",
+   "Uzum A",
+   "Uzum B",
+   "Zabi",
+   "Zirrami"
+  ],
+  "declaredWards": 10,
+  "puExisting": 121,
+  "puNew": 24,
+  "pu": 145
+ },
+ {
+  "lga": "Misau",
+  "url": "https://www.medianigeria.com/misau-l-g-a-polling-units-wards/",
+  "wards": [
+   "Ajilin/Gugulin",
+   "Beti",
+   "Gwaram",
+   "Hardawa",
+   "Jarkasa",
+   "Kukadi/Gundari",
+   "Sarma/Akuyam",
+   "Sirko",
+   "Tofu",
+   "Zadawa"
+  ],
+  "declaredWards": 10,
+  "puExisting": 197,
+  "puNew": 59,
+  "pu": 256
+ },
+ {
+  "lga": "Dambam",
+  "url": "https://www.medianigeria.com/damban-l-g-a-polling-units-wards/",
+  "wards": [
+   "Dagauda",
+   "Dambam",
+   "Gargawa",
+   "Garuza",
+   "Gurbana",
+   "Jalam Central",
+   "Jalam East",
+   "Yame",
+   "Yanda",
+   "Zaura"
+  ],
+  "declaredWards": 10,
+  "puExisting": 121,
+  "puNew": 42,
+  "pu": 163
+ },
+ {
+  "lga": "Darazo",
+  "url": "https://www.medianigeria.com/darazo-l-g-a-polling-units-wards/",
+  "wards": [
+   "Darazo",
+   "Yautare",
+   "Gabarin",
+   "Gabciyari",
+   "Konkiyal",
+   "Lago",
+   "Lanzai",
+   "Papa",
+   "Sade",
+   "Tauya",
+   "Wahu"
+  ],
+  "declaredWards": 11,
+  "puExisting": 234,
+  "puNew": 36,
+  "pu": 270
+ },
+ {
+  "lga": "Ningi",
+  "url": "https://www.medianigeria.com/ningi-l-g-a-polling-units-wards/",
+  "wards": [
+   "Balma",
+   "Bashe",
+   "Burra/Kyata",
+   "Dingis",
+   "Jangu",
+   "Kudu/Yamma",
+   "Kurmi",
+   "Nasaru",
+   "Ningi",
+   "Sama",
+   "Tiffi/Guda"
+  ],
+  "declaredWards": 11,
+  "puExisting": 282,
+  "puNew": 89,
+  "pu": 371
+ },
+ {
+  "lga": "Warji",
+  "url": "https://www.medianigeria.com/warji-l-g-a-polling-units-wards/",
+  "wards": [
+   "Baima South/East",
+   "Baima North/West",
+   "Dagu East",
+   "Dagu West",
+   "Gabanga",
+   "Katanga",
+   "Tudun Wada East",
+   "Ranga",
+   "Tiyin",
+   "Tudun Wada West"
+  ],
+  "declaredWards": 10,
+  "puExisting": 116,
+  "puNew": 26,
+  "pu": 142
+ },
+ {
+  "lga": "Ganjuwa",
+  "url": "https://www.medianigeria.com/ganjuwa-l-g-a-polling-units-wards/",
+  "wards": [
+   "Ganjuwa",
+   "Gungura",
+   "Kafin Madaki",
+   "Kariya",
+   "Kubi East",
+   "Kubi West",
+   "Miya East",
+   "Miya West",
+   "Nasarawa South",
+   "Nasarawa North",
+   "Yali"
+  ],
+  "declaredWards": 11,
+  "puExisting": 207,
+  "puNew": 46,
+  "pu": 253
+ },
+ {
+  "lga": "Kirfi",
+  "url": "https://www.medianigeria.com/kirfi-l-g-a-polling-units-wards/",
+  "wards": [
+   "Badara",
+   "Bara",
+   "Beni A",
+   "Beni B",
+   "Dewu Central",
+   "Dewu East",
+   "Kirfi",
+   "Shango",
+   "Tubule",
+   "Wanka"
+  ],
+  "declaredWards": 10,
+  "puExisting": 132,
+  "puNew": 22,
+  "pu": 154
+ },
+ {
+  "lga": "Alkaleri",
+  "url": "https://www.medianigeria.com/alkaleri-l-g-a-polling-units-wards/",
+  "wards": [
+   "Alkaleri",
+   "Birin/Gigara/Yankari",
+   "Dan Kungibar",
+   "Futuk",
+   "Gar",
+   "Gwana/Mansur",
+   "Gwaram",
+   "Maimadi",
+   "Pali",
+   "Yalo",
+   "Yuli/Lim"
+  ],
+  "declaredWards": 11,
+  "puExisting": 219,
+  "puNew": 62,
+  "pu": 281
+ },
+ {
+  "lga": "Bauchi",
+  "url": "https://www.medianigeria.com/bauchi-l-g-a-polling-units-wards/",
+  "wards": [
+   "Birshi/Miri",
+   "Dan'iya Hardo",
+   "Dandango/Yamrat",
+   "Dawaki",
+   "Galambi/Gwaskwaram",
+   "Kangyare/Turwun",
+   "Kundum/Durum",
+   "Majidadi A",
+   "Majidadi B",
+   "Makama/Sarki Baki",
+   "Mun/Munsal",
+   "Zungur/Liman Katagum"
+  ],
+  "declaredWards": 12,
+  "puExisting": 493,
+  "puNew": 401,
+  "pu": 894
+ },
+ {
+  "lga": "Toro",
+  "url": "https://www.medianigeria.com/toro-l-g-a-polling-units-wards/",
+  "wards": [
+   "Jama'a/Zaranda",
+   "Lame",
+   "Mara/Palama",
+   "Rahama",
+   "Rauta/Geji",
+   "Ribina",
+   "Tama",
+   "Tilden Fulani",
+   "Toro/Tulai",
+   "Wonu",
+   "Zalau/Rishi"
+  ],
+  "declaredWards": 11,
+  "puExisting": 292,
+  "puNew": 131,
+  "pu": 423
+ },
+ {
+  "lga": "Dass",
+  "url": "https://www.medianigeria.com/dass-l-g-a-polling-units-wards/",
+  "wards": [
+   "Bagel/Bajar",
+   "Baraza",
+   "Bundot",
+   "Bununu Central",
+   "Bununu South",
+   "Dott",
+   "Durr",
+   "Polchi",
+   "Wandi",
+   "Zumbul/Lukshi"
+  ],
+  "declaredWards": 10,
+  "puExisting": 89,
+  "puNew": 50,
+  "pu": 139
+ },
+ {
+  "lga": "Tafawa Balewa",
+  "url": "https://www.medianigeria.com/tafawa-balewa-l-g-a-polling-units-wards/",
+  "wards": [
+   "Ball",
+   "Bula",
+   "Bununu",
+   "Dajin",
+   "Dull",
+   "Kardam A",
+   "Kardam B",
+   "Lere South",
+   "Lere North",
+   "Tapshin",
+   "Wai"
+  ],
+  "declaredWards": 11,
+  "puExisting": 196,
+  "puNew": 90,
+  "pu": 286
+ },
+ {
+  "lga": "Bogoro",
+  "url": "https://www.medianigeria.com/bogoro-l-g-a-polling-units-wards/",
+  "wards": [
+   "Bogoro A",
+   "Bogoro B",
+   "Bogoro C",
+   "Bogoro D",
+   "Boi A",
+   "Boi B",
+   "Boi C",
+   "Lusa A",
+   "Lusa B",
+   "Lusa C"
+  ],
+  "declaredWards": null,
+  "puExisting": 73,
+  "puNew": 50,
+  "pu": 123
+ }
+]

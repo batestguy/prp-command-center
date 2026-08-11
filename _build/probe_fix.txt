@@ -1,0 +1,102 @@
+
+===== bogoro =====
+   <p> 'Bogoro A'
+   <p> '(13 polling both)'
+   [TABLE 13 rows]
+   <p> 'Bogoro B'
+   <p> '7 polling both'
+   [TABLE 7 rows]
+   <p> 'BOGORO C'
+   <p> '17 polling both'
+   [TABLE 17 rows]
+   <p> 'BOGORO C'
+   <p> '20 polling both'
+   [TABLE 20 rows]
+   <p> 'BOI “A”'
+   <p> '9 polling both'
+   [TABLE 9 rows]
+   <p> 'BOI “B”'
+   <p> '13 polling both'
+   [TABLE 13 rows]
+   <p> 'BOI”C”'
+   <p> '9 polling both'
+   [TABLE 13 rows]
+   <p> 'lusa “A”'
+   <p> '10 polling both'
+   [TABLE 10 rows]
+   <p> 'lusa “B”'
+   <p> '12 polling both'
+   [TABLE 12 rows]
+   <p> 'lusa “C”'
+   <p> '9 polling both'
+   [TABLE 9 rows]
+   <p> 'See Also: List Of All Polling Units And Wards In Bauchi State'
+   <strong> 'See Also: List Of All Polling Units And Wards In Bauchi State'
+   <p> 'List Of All Polling Units And Wards In Nigeria'
+   <strong> 'List Of All Polling Units And Wards In Nigeria'
+   <p> 'Bogoro L.G.A Polling Units/Wards added by Media Nigeria on April 25, 2018 View all posts by Media Nigeria →'
+   <strong> 'Bogoro L.G.A Polling Units/Wards'
+
+  --- 'Wards' mentions ---
+   ... 009 BUGUN B NEW PU See Also: List Of All Polling Units And Wards In Bauchi State List Of All Polling Uni...
+
+===== jamaare =====
+   <p> 'FULLY UPDATED 2023.'
+   <p> '(3 Wards )'
+   <strong> '(3 Wards )'
+   <p> 'Jama’are ‘A’'
+   <strong> 'Jama’are ‘A’'
+   <p> '(14 Polling Booths)'
+   [TABLE 14 rows]
+   <p> 'Jama’are ‘B’'
+   <strong> 'Jama’are ‘B’'
+   <p> '(18 Polling Booths)'
+   [TABLE 18 rows]
+   <p> 'Jama’are ‘C’'
+   <strong> 'Jama’are ‘C’'
+   <p> '(11 Polling Booths)'
+   [TABLE 11 rows]
+   <p> 'Jama’are ‘D’'
+   <strong> 'Jama’are ‘D’'
+   <p> '(19 Polling Booths)'
+   [TABLE 19 rows]
+   <p> 'Dogon Jeji ‘A’'
+   <strong> 'Dogon Jeji ‘A’'
+   <p> '(8 Polling Booths)'
+   [TABLE 8 rows]
+   <p> 'Dogon Jeji ‘B’'
+   <strong> 'Dogon Jeji ‘B’'
+   <strong> 'Dogon Jeji ‘B’'
+   <p> '(9 Polling Booths)'
+   [TABLE 9 rows]
+   <p> 'Dogon Jeji ‘C’'
+   <strong> 'Dogon Jeji ‘C’'
+   <strong> 'Dogon Jeji ‘C’'
+   <p> '(8 Polling Booths)'
+   [TABLE 8 rows]
+   <p> 'Galdimari Ward'
+   <b> 'Galdimari Ward'
+   <p> '(14 Polling Booths )'
+   [TABLE 14 rows]
+   <p> 'Hanafari Ward'
+   <b> 'Hanafari Ward'
+   <p> '(20 Polling Booths )'
+   [TABLE 20 rows]
+   <p> 'See Also: List Of All Polling Units And Wards In Bauchi State'
+   <strong> 'See Also: List Of All Polling Units And Wards In Bauchi State'
+   <p> 'List Of All Polling Units And Wards In Nigeria'
+   <strong> 'List Of All Polling Units And Wards In Nigeria'
+   <p> 'Jurara Ward'
+   <b> 'Jurara Ward'
+   <p> '(12 Polling Booths )'
+   <b> '(12 Polling Booths )'
+   [TABLE 12 rows]
+   <p> 'Jama’are L.G.A Polling Units/Wards added by Media Nigeria on April 25, 2018 View all posts by Media Nigeria →'
+   <strong> 'Jama’are L.G.A Polling Units/Wards'
+
+  --- 'Wards' mentions ---
+   ...sidence due to the restricted movement on election days. (3 Wards ) Jama’are ‘A’ (14 Polling Booths) Poll...
+   ... II EXISTING PU 008 FATISKE, H. JAURO EXISTING PU Galdimari Ward (14 Polling Booths ) Polling Unit ID Po...
+   ...NG PU 014 BEGGAWO J. BUBA, KOFAR JAURO EXISTING PU Hanafari Ward (20 Polling Booths ) Polling Unit ID Po...
+   ...N JAURO EXISTING PU See Also: List Of All Polling Units And Wards In Bauchi State List Of All Polling Uni...
+   ...12 KUDUWO, K/JAURO EXISTING PU Jama’are L.G.A Polling Units/Wards added by Media Nigeria on April 25, 201...

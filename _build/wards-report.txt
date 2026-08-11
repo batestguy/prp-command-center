@@ -1,0 +1,234 @@
+Zaki (11 wards, 231 existing + 30 new PUs)
+    Alangawari/Kafin/Larabawa
+    Bursali
+    Gumai
+    Katagum
+    Mainako
+    Maiwa
+    Makawa
+    Murmur South
+    Murmur North
+    Sakwa
+    Tashena/Gadai
+Gamawa (11 wards, 256 existing + 33 new PUs)
+    Alagarno/Jadori
+    Gadiya
+    Gamawa
+    Gololo
+    Kafin Romi
+    Kubdiya
+    Raga
+    Tarmasuwa
+    Tumbi
+    Udubo
+    Zindi
+Itas/Gadau (10 wards, 193 existing + 42 new PUs)
+    Abdallawa/Magarya
+    Bambal
+    Bilkicheri
+    Buzawa
+    Gadau
+    Gwarai
+    Itas
+    Kashuri
+    Mashema
+    Zubuki
+Katagum (11 wards, 274 existing + 90 new PUs)
+    Bulkachuwa/Dagaro
+    Buskuri
+    Chinade
+    Gambaki/Bidir
+    Madachi/Gangai
+    Madangala
+    Madara
+    Nasarawa Bakin Kasuwa
+    Ragwam/Magonshi
+    Tsakuwa Kofar Gabas/Kofar Kuka
+    Yayu
+Jama'are (10 wards, 105 existing + 28 new PUs)
+    Jama'are A
+    Jama'are B
+    Jama'are C
+    Jama'are D
+    Dogon Jeji A
+    Dogon Jeji B
+    Dogon Jeji C
+    Galdimari
+    Hanafari
+    Jurara
+Shira (11 wards, 238 existing + 1 new PUs)
+    Andubun
+    Beli/Gagidaba
+    Bukul/Bangire
+    Disina
+    Faggo
+    Kilbori
+    Sambuwal
+    Shira
+    Tsafi
+    Tumfafi
+    Zubo
+Giade (10 wards, 121 existing + 24 new PUs)
+    Chinkani
+    Doguwa South
+    Doguwa Central
+    Giade
+    Isawa
+    Sabon Sara
+    Uzum A
+    Uzum B
+    Zabi
+    Zirrami
+Misau (10 wards, 197 existing + 59 new PUs)
+    Ajilin/Gugulin
+    Beti
+    Gwaram
+    Hardawa
+    Jarkasa
+    Kukadi/Gundari
+    Sarma/Akuyam
+    Sirko
+    Tofu
+    Zadawa
+Dambam (10 wards, 121 existing + 42 new PUs)
+    Dagauda
+    Dambam
+    Gargawa
+    Garuza
+    Gurbana
+    Jalam Central
+    Jalam East
+    Yame
+    Yanda
+    Zaura
+Darazo (11 wards, 234 existing + 36 new PUs)
+    Darazo
+    Yautare
+    Gabarin
+    Gabciyari
+    Konkiyal
+    Lago
+    Lanzai
+    Papa
+    Sade
+    Tauya
+    Wahu
+Ningi (11 wards, 282 existing + 89 new PUs)
+    Balma
+    Bashe
+    Burra/Kyata
+    Dingis
+    Jangu
+    Kudu/Yamma
+    Kurmi
+    Nasaru
+    Ningi
+    Sama
+    Tiffi/Guda
+Warji (10 wards, 116 existing + 26 new PUs)
+    Baima South/East
+    Baima North/West
+    Dagu East
+    Dagu West
+    Gabanga
+    Katanga
+    Tudun Wada East
+    Ranga
+    Tiyin
+    Tudun Wada West
+Ganjuwa (11 wards, 207 existing + 46 new PUs)
+    Ganjuwa
+    Gungura
+    Kafin Madaki
+    Kariya
+    Kubi East
+    Kubi West
+    Miya East
+    Miya West
+    Nasarawa South
+    Nasarawa North
+    Yali
+Kirfi (10 wards, 132 existing + 22 new PUs)
+    Badara
+    Bara
+    Beni A
+    Beni B
+    Dewu Central
+    Dewu East
+    Kirfi
+    Shango
+    Tubule
+    Wanka
+Alkaleri (11 wards, 219 existing + 62 new PUs)
+    Alkaleri
+    Birin/Gigara/Yankari
+    Dan Kungibar
+    Futuk
+    Gar
+    Gwana/Mansur
+    Gwaram
+    Maimadi
+    Pali
+    Yalo
+    Yuli/Lim
+Bauchi (12 wards, 493 existing + 401 new PUs)
+    Birshi/Miri
+    Dan'iya Hardo
+    Dandango/Yamrat
+    Dawaki
+    Galambi/Gwaskwaram
+    Kangyare/Turwun
+    Kundum/Durum
+    Majidadi A
+    Majidadi B
+    Makama/Sarki Baki
+    Mun/Munsal
+    Zungur/Liman Katagum
+Toro (11 wards, 292 existing + 131 new PUs)
+    Jama'a/Zaranda
+    Lame
+    Mara/Palama
+    Rahama
+    Rauta/Geji
+    Ribina
+    Tama
+    Tilden Fulani
+    Toro/Tulai
+    Wonu
+    Zalau/Rishi
+Dass (10 wards, 89 existing + 50 new PUs)
+    Bagel/Bajar
+    Baraza
+    Bundot
+    Bununu Central
+    Bununu South
+    Dott
+    Durr
+    Polchi
+    Wandi
+    Zumbul/Lukshi
+Tafawa Balewa (11 wards, 196 existing + 90 new PUs)
+    Ball
+    Bula
+    Bununu
+    Dajin
+    Dull
+    Kardam A
+    Kardam B
+    Lere South
+    Lere North
+    Tapshin
+    Wai
+Bogoro (10 wards, 73 existing + 50 new PUs)
+    Bogoro A
+    Bogoro B
+    Bogoro C
+    Bogoro D
+    Boi A
+    Boi B
+    Boi C
+    Lusa A
+    Lusa B
+    Lusa C
+
+TOTAL 212 wards / 4069 existing + 1352 new = 5421 PUs

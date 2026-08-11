@@ -1,0 +1,313 @@
+
+===== bogoro: 10 tables =====
+
+  table 0:
+      <p> '(13 polling both)'
+      <p> 'Bogoro A'
+      <div> 'Bogoro A (13 polling both) Polling Unit ID Polling Unit Name Remark 001 YABRA/SABO/Y/SIMI,'
+      <span> 'Print This Post'
+      <span> 'Subscribe by Email'
+
+  table 1:
+      <p> '7 polling both'
+      <p> 'Bogoro B'
+      <p> '(13 polling both)'
+      <p> 'Bogoro A'
+      <div> 'Bogoro A (13 polling both) Polling Unit ID Polling Unit Name Remark 001 YABRA/SABO/Y/SIMI,'
+
+  table 2:
+      <p> '17 polling both'
+      <p> 'BOGORO C'
+      <p> '7 polling both'
+      <p> 'Bogoro B'
+
+  table 3:
+      <p> '20 polling both'
+      <p> 'BOGORO C'
+      <p> '17 polling both'
+      <p> 'BOGORO C'
+
+  table 4:
+      <p> '9 polling both'
+      <p> 'BOI “A”'
+      <p> '20 polling both'
+      <p> 'BOGORO C'
+      <p> '17 polling both'
+
+  table 5:
+      <p> '13 polling both'
+      <p> 'BOI “B”'
+      <p> '9 polling both'
+      <p> 'BOI “A”'
+      <p> '20 polling both'
+
+  table 6:
+      <p> '9 polling both'
+      <p> 'BOI”C”'
+      <p> '13 polling both'
+      <p> 'BOI “B”'
+
+  table 7:
+      <p> '10 polling both'
+      <p> 'lusa “A”'
+      <p> '9 polling both'
+      <p> 'BOI”C”'
+
+  table 8:
+      <p> '12 polling both'
+      <p> 'lusa “B”'
+      <p> '10 polling both'
+      <p> 'lusa “A”'
+      <p> '9 polling both'
+
+  table 9:
+      <p> '9 polling both'
+      <p> 'lusa “C”'
+      <p> '12 polling both'
+      <p> 'lusa “B”'
+
+===== tafawa-balewa: 11 tables =====
+
+  table 0:
+      <p> '(20 Polling Booths )'
+      <b> 'Ball Ward'
+      <p> 'Ball Ward'
+      <strong> '(11 Wards )'
+      <p> '(11 Wards )'
+
+  table 1:
+      <p> '(21 Polling Booths )'
+      <b> 'Bula Ward'
+      <p> 'Bula Ward'
+      <p> '(20 Polling Booths )'
+      <b> 'Ball Ward'
+      <p> 'Ball Ward'
+
+  table 2:
+      <p> '(46 Polling Booths )'
+      <b> 'Bununu Ward'
+      <p> 'Bununu Ward'
+      <strong> 'List Of All Polling Units And Wards In Nigeria'
+      <p> 'List Of All Polling Units And Wards In Nigeria'
+      <strong> 'See Also: List Of All Polling Units And Wards In Bauchi State'
+
+  table 3:
+      <p> '(17 Polling Booths )'
+      <b> 'Dajin Ward'
+      <p> 'Dajin Ward'
+      <p> '(46 Polling Booths )'
+      <b> 'Bununu Ward'
+      <p> 'Bununu Ward'
+
+  table 4:
+      <p> '(27 Polling Booths )'
+      <b> 'Dull Ward'
+      <p> 'Dull Ward'
+      <p> '(17 Polling Booths )'
+      <b> 'Dajin Ward'
+      <p> 'Dajin Ward'
+
+  table 5:
+      <p> '(18 Polling Booths)'
+      <strong> 'Kardam ‘A’'
+      <p> 'Kardam ‘A’'
+      <p> '(27 Polling Booths )'
+      <b> 'Dull Ward'
+      <p> 'Dull Ward'
+
+  table 6:
+      <p> '(19 Polling Booths)'
+      <strong> 'Kardam ‘B’'
+      <p> 'Kardam ‘B’'
+      <p> '(18 Polling Booths)'
+      <strong> 'Kardam ‘A’'
+      <p> 'Kardam ‘A’'
+
+  table 7:
+      <p> '(17 Polling Booths )'
+      <b> 'Lere south Ward'
+      <p> 'Lere south Ward'
+      <p> '(19 Polling Booths)'
+      <strong> 'Kardam ‘B’'
+      <p> 'Kardam ‘B’'
+
+  table 8:
+      <p> '(22 Polling Booths )'
+      <b> 'Lere north Ward'
+      <p> 'Lere north Ward'
+      <p> '(17 Polling Booths )'
+      <b> 'Lere south Ward'
+      <p> 'Lere south Ward'
+
+  table 9:
+      <p> '(22 Polling Booths )'
+      <b> 'Tapshin Ward'
+      <p> 'Tapshin Ward'
+      <p> '(22 Polling Booths )'
+      <b> 'Lere north Ward'
+      <p> 'Lere north Ward'
+
+  table 10:
+      <p> '(57 Polling Booths )'
+      <b> 'Wai Ward'
+      <p> 'Wai Ward'
+      <p> '(22 Polling Booths )'
+      <b> 'Tapshin Ward'
+      <p> 'Tapshin Ward'
+
+===== jamaare: 10 tables =====
+
+  table 0:
+      <p> '(14 Polling Booths)'
+      <strong> 'Jama’are ‘A’'
+      <p> 'Jama’are ‘A’'
+      <strong> '(3 Wards )'
+      <p> '(3 Wards )'
+
+  table 1:
+      <p> '(18 Polling Booths)'
+      <strong> 'Jama’are ‘B’'
+      <p> 'Jama’are ‘B’'
+      <p> '(14 Polling Booths)'
+      <strong> 'Jama’are ‘A’'
+
+  table 2:
+      <p> '(11 Polling Booths)'
+      <strong> 'Jama’are ‘C’'
+      <p> 'Jama’are ‘C’'
+      <p> '(18 Polling Booths)'
+      <strong> 'Jama’are ‘B’'
+      <p> 'Jama’are ‘B’'
+
+  table 3:
+      <p> '(19 Polling Booths)'
+      <strong> 'Jama’are ‘D’'
+      <p> 'Jama’are ‘D’'
+      <p> '(11 Polling Booths)'
+      <strong> 'Jama’are ‘C’'
+      <p> 'Jama’are ‘C’'
+
+  table 4:
+      <p> '(8 Polling Booths)'
+      <strong> 'Dogon Jeji ‘A’'
+      <p> 'Dogon Jeji ‘A’'
+      <p> '(19 Polling Booths)'
+      <strong> 'Jama’are ‘D’'
+      <p> 'Jama’are ‘D’'
+
+  table 5:
+      <p> '(9 Polling Booths)'
+      <strong> 'Dogon Jeji ‘B’'
+      <strong> 'Dogon Jeji ‘B’'
+      <p> 'Dogon Jeji ‘B’'
+      <p> '(8 Polling Booths)'
+      <strong> 'Dogon Jeji ‘A’'
+
+  table 6:
+      <p> '(8 Polling Booths)'
+      <strong> 'Dogon Jeji ‘C’'
+      <strong> 'Dogon Jeji ‘C’'
+      <p> 'Dogon Jeji ‘C’'
+      <p> '(9 Polling Booths)'
+      <strong> 'Dogon Jeji ‘B’'
+
+  table 7:
+      <p> '(14 Polling Booths )'
+      <b> 'Galdimari Ward'
+      <p> 'Galdimari Ward'
+      <p> '(8 Polling Booths)'
+
+  table 8:
+      <p> '(20 Polling Booths )'
+      <b> 'Hanafari Ward'
+      <p> 'Hanafari Ward'
+      <p> '(14 Polling Booths )'
+      <b> 'Galdimari Ward'
+      <p> 'Galdimari Ward'
+
+  table 9:
+      <b> '(12 Polling Booths )'
+      <p> '(12 Polling Booths )'
+      <b> 'Jurara Ward'
+      <p> 'Jurara Ward'
+      <strong> 'List Of All Polling Units And Wards In Nigeria'
+      <p> 'List Of All Polling Units And Wards In Nigeria'
+
+===== giade: 10 tables =====
+
+  table 0:
+      <p> '(23 Polling Booths )'
+      <b> 'Chinkani Ward'
+      <p> 'Chinkani Ward'
+      <strong> '(10 Wards )'
+      <p> '(10 Wards )'
+
+  table 1:
+      <p> '(8 Polling Booths )'
+      <b> 'Doguwa south Ward'
+      <p> 'Doguwa south Ward'
+      <p> '(23 Polling Booths )'
+      <b> 'Chinkani Ward'
+      <p> 'Chinkani Ward'
+
+  table 2:
+      <p> '(14 Polling Booths )'
+      <b> 'Doguwa central Ward'
+      <p> 'Doguwa central Ward'
+      <p> '(8 Polling Booths )'
+      <b> 'Doguwa south Ward'
+      <p> 'Doguwa south Ward'
+
+  table 3:
+      <p> '(26 Polling Booths )'
+      <b> 'Giade Ward'
+      <p> 'Giade Ward'
+      <p> '(14 Polling Booths )'
+      <b> 'Doguwa central Ward'
+      <p> 'Doguwa central Ward'
+
+  table 4:
+      <p> '(17 Polling Booths )'
+      <b> 'Isawa Ward'
+      <p> 'Isawa Ward'
+      <strong> 'List Of All Polling Units And Wards In Nigeria'
+      <p> 'List Of All Polling Units And Wards In Nigeria'
+      <strong> 'See Also: List Of All Polling Units And Wards In Bauchi State'
+
+  table 5:
+      <p> '(15 Polling Booths )'
+      <b> 'Sabon sara Ward'
+      <p> 'Sabon sara Ward'
+      <p> '(17 Polling Booths )'
+      <b> 'Isawa Ward'
+      <p> 'Isawa Ward'
+
+  table 6:
+      <p> '(8 Polling Booths)'
+      <strong> 'U. Zum ‘A’'
+      <p> 'U. Zum ‘A’'
+      <p> '(15 Polling Booths )'
+      <b> 'Sabon sara Ward'
+
+  table 7:
+      <p> '(8 Polling Booths)'
+      <strong> 'Uzum ‘B’'
+      <p> 'Uzum ‘B’'
+      <p> '(8 Polling Booths)'
+      <strong> 'U. Zum ‘A’'
+
+  table 8:
+      <p> '(12 Polling Booths )'
+      <b> 'Zabi ward'
+      <p> 'Zabi ward'
+      <p> '(8 Polling Booths)'
+      <strong> 'Uzum ‘B’'
+      <p> 'Uzum ‘B’'
+
+  table 9:
+      <p> '(14 Polling Booths )'
+      <b> 'Zirrami Ward'
+      <p> 'Zirrami Ward'
+      <p> '(12 Polling Booths )'
+      <b> 'Zabi ward'
+      <p> 'Zabi ward'

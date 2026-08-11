@@ -1,0 +1,118 @@
+
+===== darazo (11 tables) =====
+
+  --- around table 9 ---
+    <p> 'Sade Ward'
+        raw: '<p><b>Sade Ward\xa0</b></p>'
+    <b> 'Sade Ward'
+        raw: '<b>Sade Ward\xa0</b>'
+    <p> '(29 Polling Booths )'
+        raw: '<p>(29 Polling Booths )</p>'
+    <p> 'Tauya Ward'
+        raw: '<p><b>Tauya Ward\xa0</b></p>'
+    <b> 'Tauya Ward'
+        raw: '<b>Tauya Ward\xa0</b>'
+    <p> '(28 Polling Booths )'
+        raw: '<p>(28 Polling Booths )<br/></p>'
+
+  --- around table 10 ---
+    <p> 'Tauya Ward'
+        raw: '<p><b>Tauya Ward\xa0</b></p>'
+    <b> 'Tauya Ward'
+        raw: '<b>Tauya Ward\xa0</b>'
+    <p> '(28 Polling Booths )'
+        raw: '<p>(28 Polling Booths )<br/></p>'
+    <p> 'Wahu Ward'
+        raw: '<p><b>Wahu Ward\xa0</b></p>'
+    <b> 'Wahu Ward'
+        raw: '<b>Wahu Ward\xa0</b>'
+    <p> '(13 Polling Booths ))'
+        raw: '<p>(13 Polling Booths ))</p>'
+
+===== alkaleri (11 tables) =====
+
+  --- around table 3 ---
+    <p> 'Dan kungibar Ward'
+        raw: '<p><b>Dan kungibar Ward\xa0</b></p>'
+    <b> 'Dan kungibar Ward'
+        raw: '<b>Dan kungibar Ward\xa0</b>'
+    <p> '(15 Polling Booths )'
+        raw: '<p>(15 Polling Booths )<br/></p>'
+    <p> 'Futuk Ward'
+        raw: '<p><b>Futuk Ward</b></p>'
+    <b> 'Futuk Ward'
+        raw: '<b>Futuk Ward</b>'
+    <p> '(30 Polling Booths )'
+        raw: '<p>(30 Polling Booths )<br/></p>'
+
+  --- around table 4 ---
+    <p> 'Futuk Ward'
+        raw: '<p><b>Futuk Ward</b></p>'
+    <b> 'Futuk Ward'
+        raw: '<b>Futuk Ward</b>'
+    <p> '(30 Polling Booths )'
+        raw: '<p>(30 Polling Booths )<br/></p>'
+    <p> 'Gar Ward'
+        raw: '<p><b>Gar Ward\xa0</b></p>'
+    <b> 'Gar Ward'
+        raw: '<b>Gar Ward\xa0</b>'
+    <p> '(12 Polling Booths ) r'
+        raw: '<p>(12 Polling Booths )<br/>r</p>'
+
+  --- around table 5 ---
+    <p> 'Gar Ward'
+        raw: '<p><b>Gar Ward\xa0</b></p>'
+    <b> 'Gar Ward'
+        raw: '<b>Gar Ward\xa0</b>'
+    <p> '(12 Polling Booths ) r'
+        raw: '<p>(12 Polling Booths )<br/>r</p>'
+    <p> 'Gwana / mansur Ward'
+        raw: '<p><b>Gwana / mansur Ward\xa0</b></p>'
+    <b> 'Gwana / mansur Ward'
+        raw: '<b>Gwana / mansur Ward\xa0</b>'
+    <p> '(30 Polling Booths )'
+        raw: '<p>(30 Polling Booths )</p>'
+
+===== dass (10 tables) =====
+
+  --- around table 0 ---
+    <p> 'By Media Nigeria on April 25, 2018 No Comment'
+        raw: '<p class="postmeta"><span class="gabfire_meta gabfiremeta_bydate">By <span class="author vcard" itemprop="author" itemscope="itemscope" itemtype="http://schema.org/Person"><a class="fn" href="https://'
+    <p> '(10 Wards )'
+        raw: '<p><strong>(10 Wards )<br/></strong></p>'
+    <strong> '(10 Wards )'
+        raw: '<strong>(10 Wards )<br/></strong>'
+    <p> 'Bagel/bajar Ward'
+        raw: '<p><b>Bagel/bajar Ward\xa0</b></p>'
+    <b> 'Bagel/bajar Ward'
+        raw: '<b>Bagel/bajar Ward\xa0</b>'
+    <p> '(5 Polling Booths )'
+        raw: '<p>(5 Polling Booths )</p>'
+
+  --- around table 1 ---
+    <p> 'Bagel/bajar Ward'
+        raw: '<p><b>Bagel/bajar Ward\xa0</b></p>'
+    <b> 'Bagel/bajar Ward'
+        raw: '<b>Bagel/bajar Ward\xa0</b>'
+    <p> '(5 Polling Booths )'
+        raw: '<p>(5 Polling Booths )</p>'
+    <p> 'Baraza Ward'
+        raw: '<p><b>Baraza Ward\xa0</b></p>'
+    <b> 'Baraza Ward'
+        raw: '<b>Baraza Ward\xa0</b>'
+    <p> '(Polling Booths )'
+        raw: '<p>(Polling Booths )<br/></p>'
+
+  --- around table 2 ---
+    <p> 'Baraza Ward'
+        raw: '<p><b>Baraza Ward\xa0</b></p>'
+    <b> 'Baraza Ward'
+        raw: '<b>Baraza Ward\xa0</b>'
+    <p> '(Polling Booths )'
+        raw: '<p>(Polling Booths )<br/></p>'
+    <p> 'Bundot Ward'
+        raw: '<p><b>Bundot Ward\xa0</b></p>'
+    <b> 'Bundot Ward'
+        raw: '<b>Bundot Ward\xa0</b>'
+    <p> '(13 Polling Booths )'
+        raw: '<p>(13 Polling Booths )</p>'

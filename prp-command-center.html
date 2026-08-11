@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Shehu Buba 2027 — PRP Command Center</title>
+<meta name="description" content="Ward and agent monitoring dashboard for the 2027 Bauchi campaign. Demonstration build with simulated data.">
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root{
+  /* Status triad as RGB triplets, so every tint, glow and soft fill in the
+     sheet derives from one number instead of a hand-copied rgba(). Retheming
+     the triad means editing three lines here, not thirty scattered ones.
+     Fills stay saturated so a 9px dot still reads; the text twins are below.
+     Every ratio quoted in this block is measured sRGB relative luminance
+     (WCAG 2.1), with alpha chips composited over the surface they sit on. */
+  --green-rgb:23,117,63;          /* #17753f · white on it 5.75 */
+  --yellow-rgb:184,134,11;        /* #b8860b · darkgoldenrod; white on it is only 3.25 */
+  --red-rgb:193,39,45;            /* #c1272d · white on it 5.84 */
+  --blue-rgb:18,84,144;           /* #125490 · 5.37 on its own soft chip */
+  --green:rgb(var(--green-rgb));
+  --yellow:rgb(var(--yellow-rgb));
+  --red:rgb(var(--red-rgb));
+  --blue:rgb(var(--blue-rgb));
+  --green-soft:rgba(var(--green-rgb),.14);
+  --yellow-soft:rgba(var(--yellow-rgb),.14);
+  --red-soft:rgba(var(--red-rgb),.16);
+  --blue-soft:rgba(var(--blue-rgb),.14);
+  /* Same three as *text*. On the dark theme these could alias the fills; on sand
+     they cannot — a fill that reads well as a 9px dot fails contrast as 10px
+     type. This is the split the token architecture was built for. */
+  --green-ink:#16663a;            /* 6.90 on --panel · 4.95 on its soft chip */
+  --yellow-ink:#7a5a08;           /* 6.27 on --panel · 4.79 on its soft chip */
+  --red-ink:#a01f24;              /* 7.61 on --panel · 5.16 on its soft chip */
+
+  /* Surfaces, back to front — Bauchi sand. On a light theme the ramp runs the
+     other way: --panel is the LIGHTEST, because raised cards catch more light. */
+  --bg:#f7f1e6;
+  --bg-grad:radial-gradient(1200px 700px at 70% -10%, #fffdf8 0%, #f7f1e6 60%);
+  --panel:#fffdf8;
+  --panel-2:#f5ecdd;
+  --panel-3:#efe3cf;
+  --panel-4:#e9d9c0;              /* one step past panel-3: ghost-button hover */
+  --sunken:#fbf6ec;               /* recessed fields: read as inset via --line-strong, not by being darker */
+  --cell:#f5ecdd;                 /* modal detail cells, gridded by --line gaps */
+  --track:#e4d7c0;                /* unfilled part of any bar or stack */
+  --track-unpaid:#c9b89a;         /* the unpaid segment, not a track but reads as one */
+  --tip:#fffdf8;                  /* tooltip body */
+  --overlay:rgba(255,253,248,.86);/* translucent chrome floating over the map */
+  --scrim:rgba(58,44,26,.42);     /* modal backdrop stays dark — it must recede */
+  --toast:#fffdf8;
+  --alert-tint:#f9e9e6;           /* watchlist hover: panel nudged toward red */
+  --scrollbar:#cbb894;
+
+  /* Hairlines, four weights. Warm brown at four alphas rather than four opaque
+     values, so they layer correctly over every surface from --panel to --panel-4. */
+  --line:rgba(74,56,32,.14);
+  --line-strong:rgba(74,56,32,.30);
+  --line-faint:rgba(74,56,32,.09);
+  --line-fainter:rgba(74,56,32,.07);
+
+  /* Type. Light themes have far less headroom below the text colour than dark
+     ones have above it, so --dim and --dimmer converge here. Both are measured
+     against --panel-3, the darkest surface either one ever lands on. */
+  --txt:#2a2118;                  /* 15.54 on --panel */
+  --dim:#5f523f;                  /* 7.47 on --panel · 5.99 on --panel-3 */
+  --dimmer:#6b5c47;               /* 6.36 on --panel · 5.10 on --panel-3 */
+  /* Inks named for what they sit ON, because that is what decides the value.
+     The status three are separate tokens because no single ink clears AA on all
+     three discs: white fails on amber (3.25), dark fails on red (2.71). */
+  --on-red:#fff;                  /* 5.84 on --red */
+  --on-green:#fff;                /* 5.75 on --green */
+  --on-yellow:#1c1509;            /* 5.56 on --yellow */
+  --chip-ink:var(--txt);          /* pressed filter chip, sits on --panel-2 */
+  --motto-ink:#7d262c;            /* 9.45 on the login card */
+
+  /* Gradients and shadows, kept whole so a reskin swaps the ramp not the stops.
+     Button stops are darkened so a white label clears AA on BOTH ends, not just
+     the dark one — the top stop is the half that fails. */
+  --login-bg:
+    radial-gradient(900px 500px at 50% 20%, rgba(var(--red-rgb),.10), transparent 65%),
+    linear-gradient(180deg,#fdf8ee,#f3ead9);
+  --card-grad:linear-gradient(180deg,#fffdf8,#f8f1e4);
+  --header-grad:linear-gradient(180deg,#fffdf8,#f5ecdd);
+  --modal-grad:linear-gradient(180deg,#fffdf8,#f8f1e4);
+  --crest-grad:linear-gradient(145deg,var(--red),#8f1f28);
+  --crest-shadow:0 0 0 1px rgba(74,56,32,.14),0 10px 30px rgba(var(--red-rgb),.28);
+
+  /* The party mark. Campaign-supplied artwork (PRP.jpg), circle-masked and
+     quantised by _build/gen_crest.py — see DATA-SOURCES.md §5. ONE blob, TWO
+     uses: the login crest and the map watermark, so it is never copied twice.
+     It lives in :root because custom properties do not cascade into a data
+     URI's own document — keeping the literal here is what satisfies
+     verify_stage3.js's "no colour literal outside :root" rule. */
+  --prp-emblem:url("data:image/png;base64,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");
+  --watermark-opacity:.07;
+
+  /* The candidate. Campaign-supplied photograph (images.jpg), recentred and
+     re-encoded by _build/gen_portrait.py — see DATA-SOURCES.md §5. There is no
+     alpha channel and no circular mask: #pfc carries border-radius:50%, and a
+     border radius clips the background painting area, so the square frame is
+     cut to the disc by the browser. That is why this is a JPEG and the emblem
+     above is a PNG — the emblem is composited onto sand at 7% and genuinely
+     needs transparency; this one never is. */
+  --portrait:url("data:image/jpeg;base64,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");
+  --btn-red:linear-gradient(180deg,#cf3038,#a81d24);      /* white 5.08 / 7.33 */
+  --btn-red-shadow:0 8px 22px rgba(var(--red-rgb),.26);
+  --btn-green:linear-gradient(180deg,#1d8449,#125e34);    /* white 4.72 / 7.85 */
+  --shadow:0 10px 30px rgba(74,56,32,.14);
+
+  /* Map paint. The two halos are paint-order strokes sitting UNDER their own
+     fill, so they must contrast with the label, not with the terrain — which
+     means they invert with the theme: dark labels now need PALE halos. */
+  --map-outline:rgba(74,56,32,.35);
+  --map-sel:#2a2118;
+  --map-label:#2a2118;            /* 9.45-10.13 on all three LGA tints */
+  --map-sub:#5f523f;
+  --map-tag:#2a2118;
+  --map-halo:rgba(255,253,248,.85);
+  --map-halo-tag:rgba(255,253,248,.9);
+  --map-dot-ring:#fffdf8;
+  --map-dot-ring-hot:#2a2118;
+
+  --radius:10px;
+  /* The band at the foot of #mapPanel that is NOT map — i.e. what the key strip
+     occupies. A length, not a colour, and it earns a token because two rules have
+     to clear it: #zoomHint's bottom offset (#zoomHint is absolute against
+     #mapPanel, NOT against the SVG, so without this it sits ON the strip), and
+     #mapPanel::before's inset (keeps the watermark centred on the map rather than
+     on map+strip).
+     It is a RESERVATION, never the strip's own height — see #legend, which
+     deliberately takes no min-height from it. 88px is MEASURED: the strip's real
+     height is set by how the credit wraps and varies with the column, 62px at
+     1280 and 84px at 1024/500/390, so the reservation clears the tallest case
+     with a little air rather than sitting on a knife edge at 84. The consequence
+     is that at 1280 #zoomHint floats ~26px above the strip instead of 12px — a
+     dim two-line hint in a corner, and the cheap side of the trade.
+     verify_stage9.js asserts #zoomHint clears #legend at 1280 AND 1024, which is
+     what keeps this number honest rather than hopeful: reword the credit and the
+     harness tells you, instead of a user finding a hint printed on the strip. */
+  --map-strip-h:88px;
+  --sans:"Segoe UI",Inter,system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);background-image:var(--bg-grad);color:var(--txt);
+  font-family:var(--sans);font-size:14px;line-height:1.45;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--scrollbar);border-radius:9px}
+::-webkit-scrollbar-track{background:transparent}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ============================================================
+   LOGIN
+   ============================================================ */
+#login{
+  position:fixed;inset:0;z-index:200;display:grid;place-items:center;
+  background:var(--login-bg);
+  padding:24px;
+}
+#login.hide{opacity:0;pointer-events:none;transform:scale(1.03);transition:opacity .5s,transform .5s}
+.login-card{
+  width:min(420px,100%);background:var(--card-grad);
+  border:1px solid var(--line-strong);border-radius:16px;padding:34px 30px 26px;
+  box-shadow:var(--shadow);
+}
+/* The real party mark replaced the text-only "PRP" square in Stage 5. Round, not
+   rounded-square, because the artwork is a roundel — a 14px radius would clip its
+   rim. Same token as the map watermark; the blob exists once in the file. */
+.crest{
+  width:60px;height:60px;border-radius:50%;display:grid;place-items:center;margin-bottom:18px;
+  background:var(--prp-emblem) no-repeat center / contain;
+  box-shadow:var(--crest-shadow);
+  /* No text sits on this any more, but the declaration stays: it is the Stage 4
+     fix for .crest silently inheriting --txt, and deleting it re-arms that trap
+     the moment anyone puts a character back inside the element. */
+  color:var(--on-red);
+  font-weight:800;letter-spacing:.5px;font-size:17px;
+}
+.login-card h1{margin:0 0 4px;font-size:21px;letter-spacing:-.3px}
+.login-card .sub{margin:0 0 4px;color:var(--dim);font-size:13px}
+.motto{
+  margin:14px 0 22px;padding:11px 13px;border-left:3px solid var(--red);
+  background:var(--red-soft);border-radius:0 8px 8px 0;
+  font-size:13px;font-style:italic;color:var(--motto-ink);
+  /* Two lines tall regardless of which slogan is showing, so the card below does
+     not jump on every rotation. The longest entry wraps to two lines at 320px. */
+  min-height:2.6em;display:flex;align-items:center;
+  transition:opacity .5s;
+}
+.motto.fade{opacity:0}
+
+/* The Hausa half of a bilingual label. Secondary by design — the English scan path
+   has to stay intact, so this recedes rather than competes. */
+.ha{color:var(--dim);font-weight:400;font-style:normal}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer);margin-bottom:6px}
+.field input{
+  width:100%;padding:11px 13px;background:var(--sunken);border:1px solid var(--line-strong);
+  border-radius:9px;transition:border-color .18s,box-shadow .18s;
+}
+.field input:focus{border-color:var(--red);box-shadow:0 0 0 3px rgba(var(--red-rgb),.15);outline:none}
+.btn-primary{
+  width:100%;margin-top:8px;padding:12px;border-radius:9px;font-weight:600;letter-spacing:.02em;
+  background:var(--btn-red);color:var(--on-red);
+  box-shadow:var(--btn-red-shadow);transition:transform .12s,filter .18s;
+}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-primary:active{transform:translateY(1px)}
+.demo-note{margin-top:16px;font-size:11.5px;color:var(--dimmer);text-align:center;line-height:1.5}
+
+/* ============================================================
+   SHELL
+   ============================================================ */
+#app{display:none;height:100dvh;grid-template-rows:auto 1fr}
+#app.on{display:grid}
+
+header{
+  display:flex;align-items:center;gap:14px;padding:9px 16px;
+  background:var(--header-grad);border-bottom:1px solid var(--line);
+  position:relative;z-index:20;
+}
+header .crest{width:34px;height:34px;border-radius:50%;margin:0;font-size:12px}
+.brand strong{display:block;font-size:14.5px;letter-spacing:-.2px;line-height:1.15}
+/* CHILD combinator, not descendant. The tagline now contains a nested
+   <span lang="ha">, which a descendant selector would also match — inheriting the
+   uppercase treatment harmlessly, but also the display:none in the 960px block
+   below. Nothing would LOOK wrong, because the parent is hidden there anyway,
+   which is exactly the kind of silent collision this file keeps getting bitten by. */
+.brand > span{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer)}
+.hdr-spacer{flex:1}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border-radius:999px;
+  background:var(--panel-2);border:1px solid var(--line);font-size:12px;color:var(--dim);white-space:nowrap;
+}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(var(--green-rgb),.6);animation:ping 2.4s infinite}
+.paused .live-dot{background:var(--dimmer);animation:none;box-shadow:none}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(var(--green-rgb),.55)}70%{box-shadow:0 0 0 8px rgba(var(--green-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--green-rgb),0)}}
+.icon-btn{
+  width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  background:var(--panel-2);border:1px solid var(--line);color:var(--dim);transition:.18s;
+}
+.icon-btn:hover{color:var(--txt);border-color:var(--line-strong);background:var(--panel-3)}
+.icon-btn.danger:hover{color:var(--on-red);background:var(--red);border-color:var(--red)}
+svg.ico{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* The wider 340/380 sidebars are gated on 1240px, and the gate is the whole
+   point. Bauchi's aspect (0.737) is far narrower than the map column's, so on a
+   wide window the SVG letterboxes and the dead side columns are free to spend on
+   the two visibly cramped panels. That stops being true the moment the map turns
+   width-constrained, and the switch happens at almost exactly this breakpoint:
+   the map area is ~628px tall, so it needs ~463px of width to stay
+   height-constrained, and 340+380+gaps leaves that only above ~1223px.
+   Measured, drawn map (union of .lga-shape rects), before → after:
+     1280x768   467x649 → 425x590   (-9%, all of it the strip, none the columns)
+     1024x768   351x487 → 351x487   (unchanged — the gate is why)
+      390x844   342x474 → 342x474   (unchanged; mobile is width-constrained)
+   Ungated, 1024 fell to 241x334 — a 31% linear loss at a stated target size,
+   spent on panels that were not the constraint there. Widening the map instead
+   is not an option: preserveAspectRatio="xMidYMid meet" letterboxes because the
+   state really is that shape; `slice` crops LGAs off and `none` stretches away
+   §2's cos(midLat) correction. Below 960px the media query below overrides this
+   to a single column, so mobile never sees either value. */
+main{display:grid;grid-template-columns:280px 1fr 320px;gap:10px;padding:10px;min-height:0}
+@media (min-width:1240px){main{grid-template-columns:340px 1fr 380px}}
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.panel-head{
+  padding:11px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;
+  font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer);flex:none;
+}
+.panel-head .count{margin-left:auto;color:var(--dim);letter-spacing:0;font-size:11px}
+.panel-body{overflow:auto;padding:10px;flex:1;min-height:0}
+.panel-body.flush{padding:0}
+
+/* ---------- left ---------- */
+.search-wrap{padding:10px;border-bottom:1px solid var(--line);flex:none}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--sunken);border:1px solid var(--line-strong);border-radius:8px;padding:8px 10px}
+.search-box input{background:none;border:none;outline:none;width:100%;font-size:13px}
+.search-box input::placeholder{color:var(--dimmer)}
+.filters{display:flex;gap:5px;padding:0 10px 10px;flex:none;flex-wrap:wrap}
+.f-chip{
+  padding:4px 9px;border-radius:999px;font-size:11px;border:1px solid var(--line);
+  background:var(--panel-2);color:var(--dim);transition:.15s;
+}
+.f-chip[aria-pressed="true"]{color:var(--chip-ink);border-color:currentColor}
+.f-chip.g[aria-pressed="true"]{background:var(--green-soft);color:var(--green-ink)}
+.f-chip.y[aria-pressed="true"]{background:var(--yellow-soft);color:var(--yellow-ink)}
+.f-chip.r[aria-pressed="true"]{background:var(--red-soft);color:var(--red-ink)}
+.f-chip.u[aria-pressed="true"]{background:var(--blue-soft);color:var(--blue)}
+
+.lga-item{
+  width:100%;text-align:left;display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;
+  padding:9px 10px;border-radius:8px;border:1px solid transparent;transition:.15s;margin-bottom:2px;
+}
+.lga-item:hover{background:var(--panel-2)}
+.lga-item.active{background:var(--panel-3);border-color:var(--line-strong)}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.dot.green{background:var(--green);box-shadow:0 0 8px rgba(var(--green-rgb),.6)}
+.dot.yellow{background:var(--yellow);box-shadow:0 0 8px rgba(var(--yellow-rgb),.55)}
+.dot.red{background:var(--red);box-shadow:0 0 9px rgba(var(--red-rgb),.7);animation:blink 1.8s infinite}
+@keyframes blink{50%{opacity:.35}}
+.lga-name{font-size:13px;font-weight:500}
+.lga-meta{font-size:10.5px;color:var(--dimmer);margin-top:2px;letter-spacing:.02em}
+.lga-crit{
+  font-size:10.5px;font-weight:700;padding:2px 6px;border-radius:5px;
+  background:var(--red-soft);color:var(--red-ink);font-family:var(--mono);
+}
+.lga-crit.zero{background:var(--line-faint);color:var(--dimmer)}
+.paybar{display:flex;height:3px;border-radius:2px;overflow:hidden;margin-top:6px;background:var(--track);grid-column:2/4}
+.paybar i{display:block;height:100%}
+.paid{background:var(--green)}.partial{background:var(--yellow)}.unpaid{background:var(--track-unpaid)}
+
+/* ---------- map ---------- */
+#mapPanel{position:relative;padding:0}
+/* PRP watermark. Screen-fixed as a pseudo-element rather than drawn inside the
+   SVG on purpose: applyView() runs on every rAF frame during a tween and on
+   every unthrottled pointermove during a drag, so anything living in #map's
+   coordinate space repaints with it. This composites once and never re-lays-out.
+   z-index:0 here + z-index:1 on #map is load-bearing — an absolutely positioned
+   ::before paints in the positioned-descendant layer, i.e. ABOVE a static
+   sibling, so without it the watermark would sit ON TOP of the map. z-index:-1
+   is not the fix either; that drops it behind .panel's own background. */
+#mapPanel::before{
+  content:"";position:absolute;inset:0 0 var(--map-strip-h) 0;z-index:0;pointer-events:none;
+  background:var(--prp-emblem) no-repeat center / min(58%,520px);
+  opacity:var(--watermark-opacity);
+}
+/* flex:1;min-height:0 rather than height:100% — #map is no longer the only
+   in-flow child of .panel (display:flex;column); the key strip sits below it. */
+#map{width:100%;flex:1;min-height:0;display:block;cursor:grab;touch-action:none;--k:1;
+  position:relative;z-index:1;background:transparent}
+#map.dragging{cursor:grabbing}
+.lga-shape{
+  stroke-width:calc(1.2px * var(--k));cursor:pointer;
+  transition:fill .55s ease, stroke .55s ease, opacity .3s;
+}
+/* Hover DARKENS. A brightness boost is right on a dark map and wrong on a light
+   one, where it just washes the tint toward the paper. */
+.lga-shape:hover{filter:brightness(.94) saturate(1.25)}
+/* .14 was legible as a dark shape receding into black; against sand it is
+   nothing. Muted LGAs still have to read as territory. */
+.lga-shape.muted{opacity:.4}
+/* On an SVG <path> Chrome draws `outline` around the BOUNDING BOX, so a focus ring
+   here paints a black rectangle across a third of the map. Two measured facts, in
+   this order, or the fix does not work:
+   1. These match :focus but NOT :focus-visible — verified in Chrome 150, where a
+      clicked .lga-shape reports matches(":focus-visible") === false and computes
+      `outline: auto 5px` from the UA sheet. So the app's global :focus-visible
+      rule never applied, and an override written against it does nothing either.
+   2. Because :focus-visible never matches, the indicator itself must hang off
+      :focus, or keyboard users get no focus affordance at all.
+   Express it as a stroke on the geometry: correct for SVG, and --map-sel reads
+   against all three status tints. CSS beats the presentation attribute paintMap()
+   writes, so this needs no JS change. */
+.lga-shape:focus,.ward-dot:focus{outline:none}
+.lga-shape:focus{stroke:var(--map-sel);stroke-width:calc(3.2px * var(--k))}
+.ward-dot:focus circle.core{stroke:var(--map-sel);stroke-width:calc(3px * var(--k))}
+.state-outline{fill:none;stroke:var(--map-outline);stroke-width:2}
+.sel-ring{fill:none;stroke:var(--map-sel);stroke-opacity:.65;stroke-width:calc(2px * var(--k));pointer-events:none}
+.lga-label{
+  font-family:var(--sans);font-weight:600;fill:var(--map-label);pointer-events:none;text-anchor:middle;
+  paint-order:stroke;stroke:var(--map-halo);stroke-width:calc(2.6px * var(--k));
+  transition:opacity .3s;
+}
+.lga-sub{font-family:var(--mono);fill:var(--map-sub);font-weight:500}
+.ward-dot{cursor:pointer;transition:opacity .3s}
+.ward-dot circle.core{stroke:var(--map-dot-ring);stroke-width:calc(1px * var(--k))}
+.ward-tag{font-family:var(--sans);fill:var(--map-tag);text-anchor:middle;pointer-events:none;font-weight:500;
+  paint-order:stroke;stroke:var(--map-halo-tag);stroke-width:calc(2.4px * var(--k))}
+.ward-dot:hover circle.core{stroke:var(--map-dot-ring-hot)}
+.ward-halo{opacity:.22}
+/* Nabordo home-ward ring. It annotates rather than overlays: the ring sits
+   OUTSIDE the ward halo (r 13k) so it reads at state view, where Toro has no
+   dots at all, and still reads with Toro selected, where it encircles one.
+   Radius and label offset are multiplied by --k like every other piece of map
+   chrome, so the marker stays visually constant from 6% to 125% zoom. */
+.home-mark{pointer-events:none;transition:opacity .3s}
+.home-mark circle{r:calc(17px * var(--k));fill:none;stroke:var(--red);opacity:.9;
+  stroke-width:calc(1.4px * var(--k));
+  stroke-dasharray:calc(4px * var(--k)) calc(3px * var(--k))}
+.home-mark text{font-family:var(--sans);font-size:calc(9.5px * var(--k));font-weight:700;
+  fill:var(--red-ink);text-anchor:middle;transform:translateY(calc(-22px * var(--k)));
+  paint-order:stroke;stroke:var(--map-halo);stroke-width:calc(2.4px * var(--k))}
+.home-mark.muted{opacity:.25}
+/* z-index:2 is load-bearing, not tidiness. These are positioned with z-index:auto,
+   which paints BELOW a positioned sibling carrying z-index:1 — and #map took a
+   z-index:1 when the watermark went in behind it. Without this the whole overlay
+   sits under the SVG: #mapTitle still *looks* right because the SVG
+   has no background, but #backBtn stops taking clicks. Caught by
+   verify_drilldown.js, invisible in a screenshot. */
+.map-overlay{position:absolute;z-index:2;pointer-events:none;font-size:11.5px}
+#mapTitle{
+  top:12px;left:14px;pointer-events:auto;display:flex;align-items:center;gap:10px;
+}
+#mapTitle .t{font-size:13px;font-weight:600;letter-spacing:.02em}
+#mapTitle .s{font-size:10.5px;color:var(--dimmer);letter-spacing:.14em;text-transform:uppercase}
+#backBtn{
+  display:none;align-items:center;gap:6px;padding:6px 11px;border-radius:8px;
+  background:var(--panel-3);border:1px solid var(--line-strong);font-size:12px;color:var(--txt);
+}
+#backBtn.on{display:inline-flex}
+/* The key is a STRIP below the map, not a box floating on it — the last flex
+   child of #mapPanel, carrying the status key and the attribution + honesty line
+   side by side. It floated until 2026-08-11, and measurement is what moved it:
+   at 1281 the box hid Bogoro ENTIRELY (100%) plus half of Tafawa Balewa, and at
+   ~500 it also ate a third of Alkaleri and a quarter of Dass — every one of them
+   in Bauchi South, the candidate's own senatorial district. On a board that
+   claims to show all 212 wards at once, an invisible LGA is a correctness bug.
+   Shrinking could not fix it (only ~180x60 cleared Bogoro at 1281, too small to
+   hold the credit legibly) and no fixed corner is safe either: Bauchi is tall and
+   narrow in a wide column, so the ~147px dead columns at 1280 collapse to ~69px
+   as the window narrows and flip to top/bottom at mobile. Out of the map is the
+   only position that is correct at EVERY width. verify_stage9.js now asserts no
+   .lga-shape intersects this rect, at 1280 and 390.
+   The credit still lives INSIDE this box, which verify_stage9.js checks — but the
+   reason is no longer legibility over a red fill. It is now on panel background,
+   which is strictly MORE readable than the old --overlay over terrain; keeping it
+   here is about the licence notice travelling with the key rather than acquiring
+   a corner of its own that a future layout change could hide. */
+/* No min-height here, deliberately. --map-strip-h is the RESERVATION that
+   #zoomHint and the watermark must clear, and it has to cover the tallest case;
+   applying it as a floor here would inflate the strip to that worst case at
+   every width — 88px at 1280, where the content needs 62 — and spend 26px of map
+   height buying nothing. Rendering it is what showed that. The strip takes its
+   natural height; the token stays >= it. */
+#legend{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;
+  padding:8px 14px;
+  background:var(--panel-2);border-top:1px solid var(--line)}
+#legend .lg-keys{display:flex;gap:14px}
+#legend span{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:11px}
+/* --dim, not --dimmer: at 10px this is small text and needs the 7.47 ratio, not
+   6.36. verify_stage4.js measures it against --panel and against the map tints.
+   margin-left:auto pushes it to the far end of the strip; the strip's own
+   border-top is now the separator the old border-top/padding-top provided. */
+.lg-credit{font-size:10px;line-height:1.5;color:var(--dim);letter-spacing:.01em;
+  margin-left:auto;max-width:290px}
+.lg-credit b{font-weight:600;color:var(--txt)}
+/* #zoomHint is absolute against #mapPanel, not against the SVG, so bottom:12px
+   would now land on the strip. */
+#zoomHint{bottom:calc(12px + var(--map-strip-h));right:14px;color:var(--dimmer);font-size:10.5px;text-align:right;line-height:1.6}
+.tooltip{
+  position:fixed;z-index:90;pointer-events:none;opacity:0;transform:translateY(4px);
+  transition:opacity .12s,transform .12s;background:var(--tip);border:1px solid var(--line-strong);
+  border-radius:8px;padding:8px 11px;font-size:12px;box-shadow:var(--shadow);max-width:230px;
+}
+.tooltip.on{opacity:1;transform:translateY(0)}
+.tooltip b{display:block;margin-bottom:3px;font-size:12.5px}
+.tooltip .row{color:var(--dim);font-size:11px}
+
+/* ---------- photo-follower cursor ---------- */
+/* z-index 80 is chosen against #tip's 90 directly above: the badge chases the
+   pointer, and the tooltip appears under that same pointer, so anything higher
+   would let the badge cover the text it is standing next to.
+   pointer-events:none is not politeness — a 46px element tracking the cursor
+   would otherwise swallow every click in the app, starting with the 7px ward
+   dots. The element is BUILT BY JS (§12) and is absent entirely under
+   reduced-motion or a coarse pointer, so there is deliberately no CSS fallback
+   here that could drift out of sync with that guard.
+   The portrait landed in Stage 10 and is painted here, as ONE `background`
+   shorthand carrying two layers. It has to be one declaration: the shorthand
+   resets background-image, so a separate `background-image:var(--portrait)`
+   below would either be overwritten by the gradient or overwrite it, depending
+   on order. The gradient stays as the bottom layer — it is what shows if the
+   token is ever missing, and what fills the corners the border-radius clips.
+   `color:var(--on-red)` outlives the initials it was for: it is Stage 4's fix
+   for inherited --txt, and deleting it re-arms that trap the moment any text
+   returns to this element. */
+#pfc{
+  position:fixed;top:0;left:0;z-index:80;pointer-events:none;
+  width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  display:grid;place-items:center;
+  font:800 15px/1 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  letter-spacing:.5px;
+  background:var(--portrait) center/cover no-repeat,var(--crest-grad);
+  color:var(--on-red);box-shadow:var(--crest-shadow);
+  opacity:0;transition:opacity .22s;will-change:transform;
+}
+#pfc.on{opacity:.92}
+/* The modal is a focus trap and a decision surface; a badge drifting over it is
+   noise. Declarative rather than a patch inside openAgent/closeModal, because
+   #scrim and #pfc are both body-level siblings and §12 appends #pfc last. */
+#scrim.on ~ #pfc{opacity:0}
+/* Deliberately a SECOND rule rather than a selector list on the line above.
+   verify_stage6.js:42 asserts that rule with /#scrim\.on\s*~\s*#pfc\{opacity:0\}/,
+   and comma-joining the two would break the match for no gain. */
+#aboutScrim.on ~ #pfc{opacity:0}
+
+/* ---------- right ---------- */
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kpi{background:var(--panel-2);border:1px solid var(--line);border-radius:9px;padding:9px 11px}
+.kpi .v{font-family:var(--mono);font-size:19px;font-weight:600;letter-spacing:-.5px;line-height:1.2}
+.kpi .l{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--dimmer);margin-top:2px}
+.kpi.wide{grid-column:1/3}
+.sec-title{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer);margin:16px 0 9px;display:flex;align-items:center;gap:8px}
+.sec-title button{margin-left:auto;font-size:10.5px;letter-spacing:.04em;text-transform:none;color:var(--blue)}
+/* Sits between the title and the button; the button's margin-left:auto keeps it
+   hard right, so this lands just after the text. --red-ink is 7.61 on --panel and
+   is already what the .pay-key swatch below means by "Unpaid" — the block's own
+   colour semantics, not a new alarm. */
+.sec-title .out{font-family:var(--mono);font-size:11px;letter-spacing:0;text-transform:none;color:var(--red-ink)}
+.sec-title:first-child{margin-top:0}
+
+.status-rows{display:grid;gap:6px}
+.status-row{display:grid;grid-template-columns:auto 1fr auto;gap:9px;align-items:center;
+  background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:8px 11px}
+.status-row .n{font-family:var(--mono);font-size:16px;font-weight:600}
+.status-row .lbl{font-size:12px;color:var(--dim)}
+.mini-bar{height:2px;background:var(--track);border-radius:2px;overflow:hidden;grid-column:1/4;margin-top:2px}
+.mini-bar i{display:block;height:100%;transition:width .5s}
+
+/* Zone rows reuse .status-row's 3-column grid untouched: both figures live inside
+   the existing third cell, so there is no fourth child to disturb .mini-bar's
+   grid-column:1/4. --blue on --blue-soft is the pair .f-chip.u[aria-pressed]
+   already uses, measured at 5.37 — the badge adds no new contrast risk. */
+.zone-row .of,.zone-row .up{font-size:11px;font-weight:400;color:var(--dimmer)}
+/* The badge reads "Home", not "Home district": at the 320px panel width the label
+   column is 131.6px and the longer phrase wraps to a second line, making the one
+   row that matters most the odd one out. Measured, not guessed — verify_stage8.js
+   asserts all three rows stay the same height. */
+.home{background:var(--blue-soft);color:var(--blue);font-size:9.5px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;padding:2px 6px;border-radius:999px;margin-left:6px;white-space:nowrap}
+
+.pay-row{margin-bottom:11px}
+.pay-row .top{display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:5px}
+.pay-row .top span:last-child{color:var(--dimmer);font-family:var(--mono);font-size:11px}
+.stack{display:flex;height:9px;border-radius:5px;overflow:hidden;background:var(--track)}
+.stack i{display:block;height:100%;transition:width .6s cubic-bezier(.2,.7,.3,1)}
+.pay-key{display:flex;gap:12px;font-size:10.5px;color:var(--dimmer);margin-top:2px}
+.pay-key span{display:flex;align-items:center;gap:5px}
+.sw{width:8px;height:8px;border-radius:2px;display:inline-block}
+
+.watch-item{
+  width:100%;text-align:left;display:grid;grid-template-columns:1fr auto;gap:4px;
+  padding:8px 10px;border-radius:8px;background:var(--panel-2);border:1px solid var(--line);
+  margin-bottom:5px;transition:.15s;
+}
+.watch-item:hover{border-color:var(--red);background:var(--alert-tint)}
+.watch-item .nm{font-size:12.5px;font-weight:500}
+.watch-item .lo{font-size:10.5px;color:var(--dimmer)}
+.watch-item .ag{font-family:var(--mono);font-size:11px;color:var(--red-ink);font-weight:600;text-align:right}
+.watch-item .cta{font-size:10px;color:var(--dimmer);text-align:right}
+.empty{color:var(--dimmer);font-size:12px;padding:14px;text-align:center;border:1px dashed var(--line);border-radius:8px}
+
+#feed{display:grid;gap:4px}
+.feed-item{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:baseline;font-size:11.5px;padding:5px 2px;border-bottom:1px solid var(--line-fainter)}
+.feed-item .t{font-family:var(--mono);font-size:10px;color:var(--dimmer)}
+
+/* ---------- dossier ---------- */
+.dossier{background:var(--panel-2);border:1px solid var(--line);border-radius:9px}
+.dossier summary{
+  display:flex;align-items:center;gap:10px;padding:10px 11px;cursor:pointer;
+  border-radius:9px;list-style:none;
+}
+.dossier summary::-webkit-details-marker{display:none}
+/* Own disclosure caret, because the native marker is suppressed above to keep the
+   crest and the name on one baseline. Rotating a border triangle costs no glyph. */
+.dossier summary::after{
+  content:"";margin-left:auto;width:0;height:0;flex:none;
+  border:4px solid transparent;border-top-color:var(--dimmer);
+  transform:translateY(2px);transition:transform .2s;
+}
+.dossier[open] summary::after{transform:rotate(-180deg) translateY(1px)}
+.dossier summary:hover{background:var(--panel-3)}
+.ds-crest{
+  width:30px;height:30px;flex:none;border-radius:50%;
+  background:var(--prp-emblem) no-repeat center / contain;
+}
+.ds-id{display:flex;flex-direction:column;min-width:0}
+.ds-id b{font-size:12.5px;font-weight:600}
+.ds-sub{font-size:10.5px;color:var(--dimmer);letter-spacing:.04em}
+.ds-body{padding:2px 12px 12px;border-top:1px solid var(--line-faint);margin-top:2px}
+.ds-body p{margin:9px 0;font-size:12px;line-height:1.55;color:var(--dim)}
+.ds-body b{color:var(--txt);font-weight:600}
+.ds-body blockquote{
+  margin:12px 0 2px;padding:9px 11px;border-left:3px solid var(--red);
+  background:var(--red-soft);border-radius:0 8px 8px 0;
+  font-size:12px;font-style:italic;color:var(--motto-ink);line-height:1.5;
+}
+.ds-body cite{display:block;margin-top:5px;font-style:normal;font-size:10.5px;color:var(--dim)}
+.ds-src{border-top:1px solid var(--line-faint);padding-top:9px;font-size:11px !important}
+.feed-item .m{color:var(--dim)}
+.feed-item .m b{color:var(--txt);font-weight:500}
+
+/* ---------- modal ---------- */
+#scrim{position:fixed;inset:0;z-index:100;background:var(--scrim);backdrop-filter:blur(3px);
+  display:none;place-items:center;padding:18px}
+#scrim.on{display:grid}
+.modal{
+  width:min(440px,100%);max-height:90dvh;overflow:auto;background:var(--modal-grad);
+  border:1px solid var(--line-strong);border-radius:14px;box-shadow:var(--shadow);
+  animation:pop .22s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.modal-head{padding:18px 20px 14px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+/* The disc is filled with the status colour from JS, so the initials must take
+   the ink of the colour they land on — 15px bold is not WCAG "large text", and
+   no single value clears 4.5:1 against all three fills. */
+.avatar{width:44px;height:44px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.avatar.green{color:var(--on-green)}
+.avatar.yellow{color:var(--on-yellow)}
+.avatar.red{color:var(--on-red)}
+.modal-head h2{margin:0;font-size:17px;letter-spacing:-.2px}
+.modal-head .loc{font-size:12px;color:var(--dim);margin-top:2px}
+.loc-ha{display:block;font-size:11px;color:var(--dimmer);margin-top:1px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;letter-spacing:.02em}
+/* Inside a status pill the Hausa keeps the pill's own ink rather than dropping to
+   --dim. Stage 4 measured each --*-ink against its own soft chip; --dim on those
+   chips is unmeasured, and a 11px label is exactly where contrast fails quietly. */
+.pill .ha{color:inherit}
+.pill.green{background:var(--green-soft);color:var(--green-ink)}
+.pill.yellow{background:var(--yellow-soft);color:var(--yellow-ink)}
+.pill.red{background:var(--red-soft);color:var(--red-ink)}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
+.mg-cell{background:var(--cell);padding:12px 20px}
+.mg-cell .l{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dimmer)}
+.mg-cell .v{font-size:13.5px;margin-top:3px;font-weight:500}
+.mg-cell a{color:var(--blue);text-decoration:none;font-family:var(--mono)}
+.call-zone{padding:18px 20px;text-align:center;border-bottom:1px solid var(--line)}
+.timer{font-family:var(--mono);font-size:40px;font-weight:600;letter-spacing:2px;line-height:1;color:var(--dimmer);transition:color .3s}
+.timer.live{color:var(--green-ink);text-shadow:0 0 24px rgba(var(--green-rgb),.35)}
+.call-btns{display:flex;gap:9px;margin-top:15px}
+.call-btns button{flex:1;padding:12px;border-radius:9px;font-weight:600;font-size:13.5px;transition:.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+#startCall{background:var(--btn-green);color:var(--on-green)}
+#startCall:hover{filter:brightness(1.08)}
+#endCall{background:var(--btn-red);color:var(--on-red)}
+#endCall:hover{filter:brightness(1.08)}
+button[disabled]{opacity:.32;cursor:not-allowed;filter:none !important}
+.call-hint{font-size:11px;color:var(--dimmer);margin-top:10px}
+.history{padding:14px 20px 18px}
+.history h3{margin:0 0 9px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer);display:flex}
+.history h3 span{margin-left:auto;letter-spacing:0;text-transform:none;font-size:11px;color:var(--dim)}
+.hist-row{display:flex;justify-content:space-between;font-size:12px;padding:7px 0;border-bottom:1px solid var(--line-faint)}
+.hist-row:last-child{border:none}
+.hist-row .d{color:var(--dim)}
+.hist-row .s{font-family:var(--mono);color:var(--txt)}
+.modal-foot{padding:0 20px 18px;display:flex;gap:9px}
+.btn-ghost{flex:1;padding:10px;border-radius:9px;background:var(--panel-3);border:1px solid var(--line-strong);font-size:12.5px}
+.btn-ghost:hover{background:var(--panel-4)}
+
+/* ---------- about ---------- */
+/* Its OWN scrim, not #scrim. Reusing that one would drag in closeModal()'s
+   running-call confirm and its `state.activeAgent = null` — an About dialog that
+   asks whether to discard a call it never started. Everything else here is the
+   agent modal's chrome reused as-is: .modal, .modal-head, .modal-foot, .btn-ghost. */
+#aboutScrim{position:fixed;inset:0;z-index:100;background:var(--scrim);backdrop-filter:blur(3px);
+  display:none;place-items:center;padding:18px}
+#aboutScrim.on{display:grid}
+.ab-body{padding:16px 20px 6px}
+.ab-why{margin:0;font-size:13px;line-height:1.65;color:var(--dim)}
+.ab-cred{margin:18px 0 2px;font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--dimmer)}
+.ab-person{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding:9px 0;border-bottom:1px solid var(--line-faint)}
+.ab-person:last-of-type{border-bottom:none}
+.ab-person b{font-size:13.5px;font-weight:600;color:var(--txt)}
+.ab-person .role{font-size:11px;color:var(--dimmer)}
+/* Same treatment as .mg-cell a — the mono face is what makes a phone number read
+   as a number you can dial rather than as prose. */
+.ab-person a{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--blue);text-decoration:none}
+.ab-honest{margin:13px 0 0;padding-top:11px;border-top:1px solid var(--line-faint);
+  font-size:11.5px;line-height:1.5;color:var(--dimmer)}
+
+/* ---------- toasts ---------- */
+/* bottom:62px, not 14px — #aboutBtn owns the corner now (38px + 14px inset + 10px
+   breathing room). A toast and the button sharing pixels is not a layout bug that
+   shows up in a screenshot of an idle app; it shows up when a ward goes red. */
+#toasts{position:fixed;right:14px;bottom:62px;z-index:150;display:grid;gap:8px;justify-items:end}
+.toast{
+  display:flex;align-items:center;gap:10px;background:var(--toast);border:1px solid rgba(var(--red-rgb),.45);
+  border-left:3px solid var(--red);border-radius:9px;padding:10px 13px;box-shadow:var(--shadow);
+  font-size:12.5px;animation:slide .3s cubic-bezier(.2,.8,.3,1);max-width:300px;
+}
+@keyframes slide{from{opacity:0;transform:translateX(20px)}}
+.toast.out{opacity:0;transform:translateX(20px);transition:.3s}
+.toast .m b{font-weight:600}
+.toast .m span{display:block;color:var(--dim);font-size:11px}
+
+/* ---------- about button ---------- */
+/* z-index:85 is the whole point of the number, and it is a range, not a taste:
+   ABOVE #pfc (80) so the follower badge never parks on top of the button, BELOW
+   #tip (90) so it can never cover a ward tooltip under the same cursor, below
+   #scrim/#aboutScrim (100) so opening a dialog covers it, below #login (200).
+   Rounding it to 100 breaks two of those four at once. */
+#aboutBtn{position:fixed;right:14px;bottom:14px;z-index:85;
+  width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:var(--overlay);border:1px solid var(--line-strong);color:var(--dim);
+  box-shadow:var(--shadow);backdrop-filter:blur(6px);transition:.18s}
+#aboutBtn:hover{color:var(--txt);background:var(--panel-3)}
+/* Reserve the corner the button occupies, so no control can rest under it.
+   This is padding on the PANEL, not on .panel-body — and the difference is the
+   whole point. .panel-body is a scroll container: padding-bottom there lands
+   after the last row, which clears the button only when scrolled to the end and
+   does nothing at rest. Padding on the panel shrinks the scroll VIEWPORT (the
+   body is flex:1 inside it), so the band is outside the scrollable area at every
+   scroll position. Found by rendering it: the button covered 59% of #payToggle
+   ("Show all") and swallowed clicks at its centre. #mapPanel is deliberately
+   left alone — the key strip already occupies that band, and at mobile it takes
+   padding-right:52px instead so the disc clears #mapCredit without the SVG
+   shrinking to dodge a 38px button. */
+#rightPanel{padding-bottom:48px}
+
+/* ---------- mobile ---------- */
+#tabs{display:none}
+@media (max-width:960px){
+  main{grid-template-columns:1fr;grid-template-rows:1fr;padding:8px;gap:8px}
+  .panel{display:none}
+  .panel.shown{display:flex}
+  #tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 8px 8px}
+  #tabs button{padding:9px;border-radius:9px;background:var(--panel);border:1px solid var(--line);font-size:12px;color:var(--dim)}
+  #tabs button[aria-selected="true"]{background:var(--panel-3);color:var(--txt);border-color:var(--line-strong)}
+  #app{grid-template-rows:auto 1fr auto}
+  header{padding:8px 10px;gap:9px}
+  .brand strong{font-size:13px}.brand > span{display:none}
+  .hide-sm{display:none !important}
+  .kpis{grid-template-columns:1fr 1fr}
+  #zoomHint{display:none}
+  /* bottom:56px clears the 45px tab bar. The key strip now spans the full panel
+     width, so "clear of the legend" is no longer free — padding-right on the
+     strip is what keeps #mapCredit's own rect out from under the disc.
+     verify_about.js asserts exactly this pair. */
+  #aboutBtn{right:10px;bottom:56px;width:34px;height:34px}
+  #legend{padding-right:52px}
+  #toasts{bottom:104px}
+  /* At this width one panel fills the viewport, so the corner belongs to
+     whichever tab is showing — the LGA list is interactive all the way down.
+     44px, not 48: the button is 34px here and sits 56px up. */
+  #leftPanel,#rightPanel{padding-bottom:44px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== LOGIN ==================== -->
+<div id="login">
+  <div class="login-card">
+    <div class="crest" role="img" aria-label="Peoples Redemption Party"></div>
+    <h1>Command Center</h1>
+    <p class="sub">Shehu Buba 2027 · Bauchi State</p>
+    <!-- Must match MOTTOS[0] in §11 exactly, EN DASH (U+2013) included: the file
+         shipped with an em-dash where the spec says en-dash, and under reduced
+         motion the rotation never starts, so this markup is all anyone ever sees. -->
+    <div class="motto" id="motto">Bauchi Peoples Redemption – Rescue &amp; Rebuild</div>
+    <div class="field">
+      <label for="u">Username</label>
+      <input id="u" type="text" autocomplete="username" placeholder="senator" value="senator">
+    </div>
+    <div class="field">
+      <label for="p">Password</label>
+      <input id="p" type="password" autocomplete="current-password" placeholder="••••••••" value="demo">
+    </div>
+    <button class="btn-primary" id="enterBtn">Enter Command Center</button>
+    <p class="demo-note">Demonstration build. Any credentials are accepted and no data leaves this device.</p>
+  </div>
+</div>
+
+<!-- ==================== APP ==================== -->
+<div id="app">
+  <header>
+    <div class="crest" role="img" aria-label="Peoples Redemption Party"></div>
+    <div class="brand">
+      <strong>Shehu Buba 2027</strong>
+      <span><span lang="ha">Mujaddadi</span> · Ward Command · Bauchi</span>
+    </div>
+    <div class="hdr-spacer"></div>
+    <div class="chip hide-sm" id="clockChip"><span class="live-dot"></span><span class="num" id="clock">--:--:--</span></div>
+    <div class="chip hide-sm" id="feedChip">Field reports <b class="num" id="reportCount" style="color:var(--txt);margin-left:2px">0</b></div>
+    <button class="icon-btn" id="simBtn" title="Pause live simulation" aria-label="Pause live simulation">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>
+    </button>
+    <button class="icon-btn" id="speedBtn" title="Simulation speed" aria-label="Simulation speed" style="width:auto;padding:0 11px;font-size:12px;font-family:var(--mono)">7s</button>
+    <button class="icon-btn" id="exportBtn" title="Export call log (CSV)" aria-label="Export call log">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M12 3v12"></path><path d="m7 11 5 5 5-5"></path><path d="M4 20h16"></path></svg>
+    </button>
+    <button class="icon-btn danger" id="logoutBtn" title="Log out" aria-label="Log out">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><path d="m16 17 5-5-5-5"></path><path d="M21 12H9"></path></svg>
+    </button>
+  </header>
+
+  <main>
+    <!-- LEFT -->
+    <section class="panel" id="leftPanel">
+      <div class="panel-head">Local Governments <span class="count" id="lgaCount">20</span></div>
+      <div class="search-wrap">
+        <div class="search-box">
+          <svg class="ico" viewBox="0 0 24 24" style="color:var(--dimmer);width:15px;height:15px"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="search" type="search" placeholder="Search LGA or ward…" aria-label="Search local governments">
+        </div>
+      </div>
+      <div class="filters" role="group" aria-label="Filter by status">
+        <button class="f-chip g" data-f="green" aria-pressed="false">Active</button>
+        <button class="f-chip y" data-f="yellow" aria-pressed="false">At risk</button>
+        <button class="f-chip r" data-f="red" aria-pressed="false">Critical</button>
+        <button class="f-chip u" data-f="unpaid" aria-pressed="false">Unpaid</button>
+      </div>
+      <div class="panel-body" id="lgaList"></div>
+    </section>
+
+    <!-- CENTER -->
+    <section class="panel" id="mapPanel">
+      <svg id="map" role="img" aria-label="Bauchi State activity map"></svg>
+      <div class="map-overlay" id="mapTitle">
+        <button id="backBtn"><svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m15 18-6-6 6-6"></path></svg> State view</button>
+        <div>
+          <div class="t" id="mapTitleText">Bauchi State</div>
+          <div class="s" id="mapTitleSub">Battlefield · 20 LGAs</div>
+        </div>
+      </div>
+      <div class="map-overlay" id="zoomHint">Scroll to zoom · drag to pan<br>Click an LGA to open its wards</div>
+      <!-- The key strip. Last child of #mapPanel and NOT a .map-overlay: it is a
+           flex sibling below #map, so it cannot cover geography at any width,
+           zoom or window shape. See the #legend CSS for the measurements that
+           moved it out of the map. Labels are abbreviated so the strip stays one
+           row at the narrower map column — the full wording survives elsewhere:
+           the sidebar filter chips read Active / At risk / Critical, and the
+           right panel still says "Silent 24–48 hours". role="img" + aria-label
+           because the meaning now lives only in the colours. -->
+      <div id="legend">
+        <div class="lg-keys" role="img" aria-label="Key: last report under 24 hours, 24 to 48 hours, over 48 hours">
+          <span><i class="dot green"></i>&lt;24h</span>
+          <span><i class="dot yellow"></i>24–48h</span>
+          <span><i class="dot red"></i>&gt;48h</span>
+        </div>
+        <!-- ATTRIBUTION — a CC BY 4.0 licence obligation, not decoration. The LGA
+             rings embedded in §2 are GRID3 Nigeria redistributed via geoBoundaries
+             under CC BY 4.0, which requires the credit to travel with the work. Do
+             not remove it, do not move it behind a collapsed <details>, and do not
+             let it become display:none at any width. The second half is the honesty
+             line: the boundaries and ward NAMES are real, but no public ward
+             geometry exists at any level (ADM3 404s), so the dots are placed by
+             seeded sampling inside the real polygon. Saying so is the difference
+             between a demo and a claim. -->
+        <div class="lg-credit" id="mapCredit">
+          Real LGA boundaries · real ward names · <b>indicative</b> ward positions.<br>
+          LGA boundaries: GRID3 Nigeria via geoBoundaries (CC BY 4.0).
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT -->
+    <section class="panel" id="rightPanel">
+      <div class="panel-head">Executive summary</div>
+      <div class="panel-body">
+        <div class="kpis">
+          <div class="kpi"><div class="v num" id="kAgents">0</div><div class="l">Agents</div></div>
+          <div class="kpi"><div class="v num" id="kCoverage">0%</div><div class="l">Reporting 24h</div></div>
+          <div class="kpi"><div class="v num" id="kCalls">0</div><div class="l">Calls logged</div></div>
+          <div class="kpi"><div class="v num" id="kTalk">0m</div><div class="l">Talk time</div></div>
+          <!-- Scale, last so the four live operational numbers keep the top of the
+               panel. Both figures are DERIVED in renderRight() — the blueprint's
+               5,285 is wrong (DATA-SOURCES.md §3) and a typed 5,421 would be just
+               as wrong the moment the ward data is regenerated. -->
+          <div class="kpi wide"><div class="v num" id="kScale">0</div><div class="l" id="kScaleSub">Polling units</div></div>
+        </div>
+
+        <div class="sec-title">Ward status</div>
+        <div class="status-rows" id="statusRows"></div>
+
+        <!-- The same reporting question one level up, so it sits directly under
+             Ward status. Rows are built from ZONES, which validates itself at load. -->
+        <div class="sec-title">Senatorial strength</div>
+        <div class="status-rows" id="zoneRows"></div>
+
+        <div class="sec-title">
+          Payment health
+          <span class="out" id="kOwed"></span>
+          <button id="payToggle">Show all</button>
+        </div>
+        <div id="payChart"></div>
+        <div class="pay-key">
+          <span><i class="sw paid"></i>Paid <span lang="ha" class="ha">An biya</span></span>
+          <span><i class="sw partial"></i>Part-paid <span lang="ha" class="ha">Rabin biya</span></span>
+          <span><i class="sw unpaid"></i>Unpaid <span lang="ha" class="ha">Ba a biya ba</span></span>
+        </div>
+
+        <div class="sec-title">Call list · longest silent</div>
+        <div id="watchlist"></div>
+
+        <div class="sec-title">Live field reports</div>
+        <div id="feed"></div>
+
+        <!-- Reference material, so it stays LAST and stays collapsed: the persona
+             note in the blueprint ("hates administrative clutter") is a constraint.
+             <details> is natively keyboard-accessible and costs no height closed.
+             .ds-crest paints from the --prp-emblem TOKEN, never a second copy of
+             the blob — verify_stage5.js asserts the encoding appears exactly once. -->
+        <div class="sec-title">Dossier</div>
+        <details class="dossier">
+          <summary>
+            <span class="ds-crest" role="img" aria-label="Peoples Redemption Party"></span>
+            <span class="ds-id">
+              <b>Senator Shehu Buba Umar</b>
+              <span class="ds-sub">Bauchi South · 10th National Assembly</span>
+            </span>
+          </summary>
+          <div class="ds-body">
+            <p><b>Chairman</b>, Senate Committee on National Security &amp; Intelligence.</p>
+            <p>Born 2 October 1976 in <b>Nabordo</b> — Jama'a/Zaranda ward, Toro LGA, flagged on the map.</p>
+            <p>Joined the <b>Peoples Redemption Party</b> in July 2026; its 2027 Bauchi governorship candidate.</p>
+            <p>Known to supporters as <span lang="ha" class="ha">Mujaddadi</span> — <i>the Reformer</i>.</p>
+            <p>PRP was founded 27 September 1978 by Mallam Aminu Kano. Social democratic; red, white and black.</p>
+            <blockquote>“In the last analysis, the people are the motive power of history.”
+              <cite>Mallam Aminu Kano</cite></blockquote>
+            <!-- The fuller provenance. This does NOT discharge the CC BY obligation
+                 on its own — a credit inside a collapsed <details> is not "reasonable
+                 to the medium" — which is why #mapCredit above is always visible.
+                 This is the expanded form for anyone who opens the drawer. -->
+            <p class="ds-src">Boundaries: 20 Bauchi LGA rings from <b>GRID3 Nigeria</b> via
+              geoBoundaries (ADM2, 2022), licensed <b>CC BY 4.0</b>, embedded unsimplified.
+              Wards: 212 real INEC registration areas. Ward positions are indicative — no
+              public ward geometry exists. Agents, phone numbers, payments and report times
+              are simulated.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <div id="tabs" role="tablist">
+    <button role="tab" data-tab="leftPanel" aria-selected="false">LGAs</button>
+    <button role="tab" data-tab="mapPanel" aria-selected="true">Map</button>
+    <button role="tab" data-tab="rightPanel" aria-selected="false">Summary</button>
+  </div>
+
+  <!-- Inside #app ON PURPOSE. #app is display:none until .on, and has no
+       transform/filter ancestor, so a position:fixed child still positions
+       against the viewport while inheriting the app's visibility. That is the
+       whole implementation of "About appears only after login, and goes away
+       again on logout" — no JS, no extra rule — and it also keeps the button
+       out of the login card's tab order. -->
+  <button id="aboutBtn" aria-haspopup="dialog" aria-label="About this system" title="About this system">
+    <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+  </button>
+</div>
+
+<!-- ==================== MODAL ==================== -->
+<div id="scrim" role="dialog" aria-modal="true" aria-labelledby="mName">
+  <div class="modal" id="modal">
+    <div class="modal-head">
+      <div class="avatar" id="mAvatar">AB</div>
+      <div style="flex:1;min-width:0">
+        <h2 id="mName">—</h2>
+        <div class="loc" id="mLoc">—</div>
+      </div>
+      <button class="icon-btn" id="closeModal" aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="modal-grid">
+      <div class="mg-cell"><div class="l">Last report</div><div class="v" id="mLast">—</div></div>
+      <div class="mg-cell"><div class="l">Status</div><div class="v"><span class="pill" id="mStatus">—</span></div></div>
+      <div class="mg-cell"><div class="l">Phone</div><div class="v"><a id="mPhone" href="#">—</a></div></div>
+      <div class="mg-cell"><div class="l">Stipend</div><div class="v" id="mPay">—</div></div>
+    </div>
+    <div class="call-zone">
+      <div class="timer" id="timer">00:00</div>
+      <div class="call-btns">
+        <button id="startCall"><svg class="ico" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"></path></svg>Start call</button>
+        <button id="endCall" disabled><svg class="ico" viewBox="0 0 24 24"><path d="M2 9a20 20 0 0 1 20 0v3.5a1.5 1.5 0 0 1-1.9 1.4l-3.4-1a1.5 1.5 0 0 1-1.1-1.4v-1.8a14 14 0 0 0-7.2 0v1.8a1.5 1.5 0 0 1-1.1 1.4l-3.4 1A1.5 1.5 0 0 1 2 12.5z"></path></svg>End call</button>
+      </div>
+      <div class="call-hint" id="callHint">Duration is logged automatically. No notes are captured.</div>
+    </div>
+    <div class="history">
+      <h3>Call history <span id="mCallSum">—</span></h3>
+      <div id="mHistory"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" id="markPaid">Mark stipend paid</button>
+      <button class="btn-ghost" id="closeModal2">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ABOUT ====================
+     Body level, and a SIBLING of #pfc — that is what makes the declarative
+     `#aboutScrim.on ~ #pfc{opacity:0}` rule above work, since §12 appends #pfc
+     last. The two phone numbers below are REAL and user-supplied; every other
+     number in this file comes out of mulberry32(20270311). See DATA-SOURCES.md §8. -->
+<div id="aboutScrim" role="dialog" aria-modal="true" aria-labelledby="abTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="ds-crest"></div>
+      <div style="flex:1;min-width:0">
+        <h2 id="abTitle">About this system</h2>
+        <div class="loc">Shehu Buba 2027 · PRP Command Center</div>
+      </div>
+      <button class="icon-btn" id="closeAbout" aria-label="Close">
+        <svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+      </button>
+    </div>
+    <div class="ab-body">
+      <p class="ab-why">Bauchi is won ward by ward. This screen holds all 212 of them at once, and shows
+        which ones have gone quiet today. The colours are set by the clock, not by anyone's opinion, so
+        nobody can report good news that isn't there. Payment sits beside silence because an unpaid agent
+        is the one who stops answering. Every call is logged, so effort is seen rather than claimed. It
+        runs from a single file with no internet and no server, so the campaign's people and numbers stay
+        in the campaign's hands.</p>
+      <div class="ab-cred">Developed and implemented by</div>
+      <div class="ab-person">
+        <b>Ibrahim Ahmad Aliyu</b><span class="role">Statistician, Data Scientist</span>
+        <a href="tel:08063055347">08063055347</a>
+      </div>
+      <div class="ab-person">
+        <b>Jerry Bannister Zachary</b><span class="role">Statistician, Data Scientist</span>
+        <a href="tel:07061674831">07061674831</a>
+      </div>
+      <p class="ab-honest">A working demonstration — the boundaries and ward names are real, the agents
+        and their figures are simulated.</p>
+    </div>
+    <div class="modal-foot"><button class="btn-ghost" id="closeAbout2">Close</button></div>
+  </div>
+</div>
+
+<div class="tooltip" id="tip" role="presentation"></div>
+<div id="toasts" aria-live="polite"></div>
+<div class="sr" id="live" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   0. SAFE STORAGE (falls back to memory in sandboxed frames)
+   ============================================================ */
+const store = (function(){
+  let ok = true, mem = {};
+  try { localStorage.setItem("__t","1"); localStorage.removeItem("__t"); } catch(e){ ok = false; }
+  return {
+    get(k, d){ try { if(!ok) return (k in mem) ? mem[k] : d;
+      const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+    set(k, v){ try { if(ok) localStorage.setItem(k, JSON.stringify(v)); else mem[k] = v; } catch(e){ mem[k] = v; } }
+  };
+})();
+
+/* ============================================================
+   1. UTILITIES
+   ============================================================ */
+function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0;
+  let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+  return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const rng = mulberry32(20270311);
+const pick = arr => arr[Math.floor(rng() * arr.length)];
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const naira = n => "₦" + n.toLocaleString("en-NG");
+function ago(ts){
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if (m < 1) return "just now";
+  if (m < 60) return m + " min ago";
+  const h = Math.floor(m / 60);
+  if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+  const d = Math.floor(h / 24);
+  return d + (d === 1 ? " day ago" : " days ago") + " (" + (h % 24) + "h)";
+}
+const mmss = s => String(Math.floor(s/60)).padStart(2,"0") + ":" + String(s%60).padStart(2,"0");
+
+/* Bilingual labels. ONE table, so a correction lands in one place instead of being
+   hunted through template strings.
+
+   The five terms above the rule are the campaign's own words. The three below it
+   are NOT: no Hausa was supplied for the status triad, and the words here were
+   chosen (Stage 10) on the user's instruction to decide. They are marked as such
+   here and in DATA-SOURCES.md §6 so a Hausa-speaking reviewer knows which three
+   to check and which five to leave alone — that split is the whole point of the
+   comment, and merging the two groups would erase it.
+
+   The register is deliberately plain-field rather than clinical: "yana kai
+   rahoto" is what a supervisor says about an agent who is filing, and "ya yi
+   shiru" — he has gone quiet — is what the yellow state actually means here,
+   which is more useful to a ward organiser than a literal rendering of "at risk"
+   would be. Only "mawuyacin hali" is a set phrase, and it is the ordinary one. */
+const STR = {
+  ward:      { en:"Ward",      ha:"Unguwa" },
+  lga:       { en:"LGA",       ha:"Karamar Hukuma" },
+  paid:      { en:"Paid",      ha:"An biya" },
+  partial:   { en:"Partial",   ha:"Rabin biya" },
+  unpaid:    { en:"Unpaid",    ha:"Ba a biya ba" },
+  /* — chosen, not supplied — */
+  reporting: { en:"Reporting", ha:"Yana kai rahoto" },    // is delivering reports
+  atrisk:    { en:"At risk",   ha:"Ya yi shiru"     },    // has gone quiet
+  critical:  { en:"Critical",  ha:"Mawuyacin hali"  }     // critical condition
+};
+/* One name per status, in ONE place. #mStatus is written from BOTH openAgent()
+   and refresh(), and until Stage 10 each site carried its own copy of the same
+   green/yellow/red ternary. Converting one and missing the other is not a visible
+   bug: the label renders correctly on open and silently reverts on the next 7s
+   tick(). The duplication is deleted rather than edited twice. */
+const STATUS_KEY = { green:"reporting", yellow:"atrisk", red:"critical" };
+/* English, then the Hausa in a lang-tagged span so a screen reader switches voice
+   mid-sentence rather than reading Hausa with English phonemes. Returns HTML, so
+   every call site must be an innerHTML site — textContent would print the markup. */
+const bi = k => { const s = STR[k];
+  return esc(s.en) + (s.ha ? ` <span lang="ha" class="ha">${esc(s.ha)}</span>` : ""); };
+
+/* ============================================================
+   2. GEOGRAPHY — the real Bauchi State, not a schematic.
+
+   The 20 LGA polygons are GRID3 Nigeria's operational Local
+   Government Area boundaries, published via geoBoundaries
+   (gbOpen NGA ADM2, build 9469f09) under CC BY 4.0. That licence
+   requires attribution: the credit line in the map footer is a
+   legal obligation, not decoration — do not remove it.
+
+   Each ring is Google-polyline encoded as (lon, lat) pairs at 1e3
+   precision: ~110 m, against ~330 m per user unit, so quantisation
+   is sub-pixel and the decode is lossless at 3 decimals.
+
+   DO NOT re-simplify these rings. geoBoundaries simplified them
+   topologically, so adjacent LGAs share border vertices exactly
+   (1661 of 2834 unique vertices belong to more than one polygon).
+   Simplifying each polygon independently would give the two sides
+   of a shared border different vertex sets and open visible
+   slivers between LGAs when zoomed in.
+
+   Ward boundaries are deliberately absent: no ADM3 level exists
+   for Nigeria and INEC ward geometry is not public. Ward dots are
+   therefore indicative positions scattered inside a real LGA
+   outline — real boundaries, real ward names, synthetic placement.
+   The map footer says so.
+   ============================================================ */
+
+/* Encoded boundary rings, keyed by LGA name. Generated — do not hand-edit;
+   see _build/gen_geometry.py and DATA-SOURCES.md. */
+const LGA_RINGS = {
+  "Zaki": 'mzRupVEIC??DMD?MBC?AO@ACIA?CB@@AAKYA?CEFG??HE?GIIBSEFRAFB@JAB@Ah@LJD?HEHHJ@@D@JOBIT?FN@?JBFD@DED?@BBLD@@D?BKAEB?JGBABDHi@YQVFDCHINXBCVOBGD[GACUBKMIFALIFCN@BOJEBIAC@IKEAQJCXN\\CLIFQBYAW^]o@AEIKf@]@GCCa@C[RAPWRW?CMa@q@I@ETa@Di@Mh@g@F_@IQVKESZM@GMM]?JWFADD\\K@OBAHYE[PM@GEEG@_@UCC@Wk@G@[JODYV_@PLDAHGAKOCBKDC?GTQ?E^KTAd@IXKr@KGGMI@IIC@KAOGOPI?GKASD?EHI@CACGEEDI@BI?I]CU[@E@?JDFA?GCGBG?EUBKAECAGO?WGBEa@UKBEXOd@C?KCEEBQJUEEQ@GDALDHCLFP@PODOIKAk@FIYYk@c@@IE\\k@\\CQ_AOGKKI?cAb@?XcALEIKA_@DEHk@GEDIASUYMEMGEK@e@?CGY_@uA?XsEfAq@n@YnA]PCv@ANFNJ@BBAB@BBABMBIAC?@D?@R?B@BH]^D@?@@BLAFFL?DHBBD?DCDLLAHFDI?Q^Dl@RD?dBr@RDZCHCDYFC\\A`@KX@b@VHJJ@BBBCF?HFXCl@K\\Kz@Ib@r@\\?y@tATT^T@HHNX@LXAJDHFDEDBFQEDLC?CC?HABH?DADB^l@H\\t@dAGfASd@Ob@FZBVLR?PFb@@VUn@GL',  // 334 pts
+  "Gamawa": 'kcTglVBKEIH??GDIGCEDGKDCEaAFc@I{@FYFE\\IHUGa@NoADyABU@iAFQDGJe@VwBtA?X^BFd@?JAFDDLXLRTH@DEj@FDI^EJ@DHbAM?YbAc@H?JJNFP~@]B]j@HDb@AXj@HXj@GJ@NHNEAQGQBMEI@MFEPADDKTCPDDJBB?Ne@DYJC`@TCDVFN?@FDBJ@TC?DCFBF?FG@KEA?ADTZ\\B?HCHHADEFD@BABIH?DREJ@?FQHFN@NAJHBAHLHFFs@JYJe@HU@_@J?DUP?FEBCJNB@JIFE@QMW^EXKNAZj@FAVBB^TFADDAFQLDZIXC@AN]JEEG@KV\\?LLAF[LDRWJHPG^i@f@MHMLn@r@\\Ov@HAJ_@d@BNOVi@BAA]ROC?^ADSDGp@HL?d@l@RSt@SLc@k@A?U\\?RFP]B?NEHGCOB[TI?EKY[ESCCE?AEE?C@CACECAE@EBDFIDKQODGEC?ACSCKe@YSIe@g@]EUC_@EUEEUD_@PML]J@^IBOPEJKBKIYCCCKBSAUGBKQKBO[MAO?IQ?KJMCEFGCAIMEMMQe@b@u@d@a@n@YF}@Te@AAAI@AD??EECEDACBGCKE?EDAABQBAAEOCBKCGC?ADC?@GHCIE@C',  // 281 pts
+  "Itas/Gadau": '_{Q}{Ui@BMDW@Q?eC_@IR@Dc@`As@A@ULQWQEIMCGB_@IC@SIYGAB]GGFIASSQK?MGQYBBDILELi@FIACKMKAIEGQAIEQCIGaADYMQAIGCQQYu@A]pA?PKF{@Sw@Ic@MS\\K@GROBCVw@O?E{@MEH]QQBGAOSMGQOq@EMW?u@NOXKRCM_@qAS@Kw@I]No@s@LMLIh@L`@EDUHA`@p@BLV?VS@QZS`@BBBAFg@\\HJ@D\\n@V_@X@PCHGBMO]BYPKD@HJBAH@DCNKACBOHG@MHGJLTC@BZFFENCBWYCHOBIGEPWh@XEI@CFC?KDCJ@?CAEEACMACE?EDEACG?KOA?GHUNCAKAEKAIIIDE?MK@i@CAK@CA@GGSRDHCFHD??IF?DG?BX@@JA@CA?BH@@BNA?@CB?LLE?EB?DHABBD?FECCFGBADBFLCBAD??BEDD?DJB@ADDFRC?EBDFBDCBEB?DFED@@@@H@?@C@BBFADBH?@CB@@CD?@AH@DE@HABHJ?DEDBJDA@DB?BIBADD?C@ABJBCJBADB@@CB@?@@BE@@@D??ABALF?FDADB?GB??@@AFHD?@@JGLABEH?HF\\FXHNLDADBBNH?BA@INB?BB@P@@DHA@BDC@BD?@BB@@DZ@RHLDDCJFRRlA`Ab@DLHH?FBRBDFHA@DDA\\HPJFCBD^Dn@N@CD@BGAGDAJ@DID??CBCLDHJ@VIFBz@Dh@DNN@@BD?BDHADBDEF@?@C@?BD@?@FDB?ADHD@HDC?BC@@B@ADFBA@?@PG@?DG?CBC??EE?BB?@OJo@J',  // 375 pts
+  "Katagum": 'yrS}wUH?ZUNCFBDI?O\\CGQ?ST]@?b@j@RMRu@m@S?e@IMFq@RE@E?_@NB\\S@@h@CNWCO^e@pARL^SBYJON?t@LVp@DPNLFNRF@PC\\PDIz@L?Dv@NBWNCFSJAR]b@Lv@Hz@RJG?Q\\qAt@@PXBPHFP@XL`AEHFPBHDP@DF@HLJBJH@IH?REJ@\\AFe@JIAg@IWSGDk@KQf@A^CX_@BMRCLITHJ@DURMDYPKRATY`@a@EULCBI?USAIcBs@QECBSKKLa@a@{AGMLENDF@FJBFLBTDHCJQFOJKAOMMAEJ?NE@YGOQODATBFNLH?NLXx@PCHDCL@BGPINOHKHARKHGRED]M[ACUIECI[QIAc@QMG?CG?KOE@CEKAGGUBQRICYRe@a@MFARSLQWEOIIMGI_@OQC?MQBQ^@HQACFWEEHKAUUID[CIJI@UDEBQIC@GJ@p@APE',  // 203 pts
+  "Jama'are": 'utRgyU@_@Pg@j@JFEVRf@HH@d@K@GA]DK?SHIh@GDMHMCEXCFP?LPJRRH@FG\\F@CXFRHBA^HFCLBDHVPMPATELDDLRAZGRCXBNXABB?FEDIAAFA?CDJPc@HJTPNw@HAP@NSHQECMY@k@P?VIFABSDIUAIDAA[PQLDFCN]EK?EIGOUORc@WAODMW]@Ia@]MDGDQEUUE?GBKb@a@IGJWGCDSNOAUK@a@JYGEKC',  // 105 pts
+  "Shira": 'cyRq}TLIHS[OJQGU]q@DEh@MPAZi@KYc@KCS`@QOQBCDOCCUCMDCg@e@I[J?[SKCE[PMU[@]TOEKQ?OHALS@GHIj@MHIF@@GLE@CV@JYHG[YRQ@EPEFMECEUNA?C_@STM`@DXa@@UJSXQLETSAEIKHUBMLS^CBYJBFDKXA`@TJN@ROBEVFFK`@HJc@FCD?TTPDFELE`@\\AHV\\EL@Nb@VNSNTHF?DDJO\\GBMEQP@ZE@@HHTRE@CHG?Wj@QXABLPDRIAO@Qv@IUnA@B\\PPNZZFBFZCP@ZEHYf@mBm@QNG?KHEH@BERFX?NSP@RHLGNG?ARD@DB?Pi@V[?Ft@BDy@DMb@SRMFEAAFOB]LMHYF_@GeAAi@GKDc@X[LBRSAMBQI',  // 174 pts
+  "Giade": '{dSk{TBSEa@Be@?OVOBGBA@]HQCMLMEGLKHCIUDMEKDIQGIKAEOBEKAIE@GAKEBOCCFKEQd@?GYJI@GCMFIIKJMDA@ODG?CK?KSMIWIEMIG@KECEQC?GDIEQBYy@OMI?OMCG@UNENPXFDA?ODKL@NLJ@NKPGBKEICUGMKCAGEGDOLMzAF`@`@JMRJBCPDbBr@@HTRH?BC^R?BO@DTDBGLQDADSPZXIFKXWAABMDAFGAIHk@LIHAFMRI@?NJPND\\UZALTZQBDRJ?ZZKd@HBf@LETBBBENCBNPa@PBRb@JJX[h@Q@i@LED\\p@FTKPZNIRMHKBMNKDUF[BSGYAk@DWDGBCFs@Vg@Em@BWC',  // 165 pts
+  "Misau": 'wvSoqUCPLPB?NPH^LFHHDNPVRM@SLGd@`@XSHBPSTCFFJ@BDDAJNF??BLFb@PH@ZPBHHDBTZ@\\LDEFSJI@SJINIHOFQACBMFEB?DPDBAJHFDLVHLHJRJ??BEFANE@KLHJGHBLAFKHFXe@?DPGJBBCNJDF@DA@HDJNC@DHJPFEHDJELHTIBMJDFMLBLIPA\\C@CFWN?NCd@D`@CRYCU?I@EBYc@{@XqAUqBoAKFC?MOGAEHE?IMA?a@ZMAEQ?QKQVE?CGIAOOG?EDI?EOEC@@LA@C?KI?GJC@EAEKACGKGBMJA@EACAAI@GACGBSOKBED?HFD@AGKM@CRC?CCEMCAGC?GBC??GJCAGICFG]Kc@Aa@D_@IW@OEMKm@GGa@DILMBILII_@?SX]lA}@L?Ts@REJHBD',  // 192 pts
+  "Dambam": '{fTibVPd@LLLD@HFBDGLBJKP??H@NZLCNPJCJTFR@JCBBXBJHJCDKNQHCA_@\\KLM^QTEDDDTB^DTf@\\Hd@XRJd@RB@BB?FDNEJPHEEGDCDAB@BDB@BAD?@DD?BBDRXZDJQDq@@KAAFHBCPEDATKHBHEZTH@TIJDDGV@BIP_@ACEKISDUr@M?mA|@Y\\?RH^MHCHMLEHF`@WGi@Je@Me@g@IWqA[i@?o@bAwA_@SMCM?KBIASFI@]BSAQSe@LYDe@Bo@CoBNgBKi@AkAl@cBt@C',  // 121 pts
+  "Darazo": '{|SgiUl@FLJNDVA^H`@Eb@@\\JGFHB@FKB?FB?FCB?@FLBBD?BSBABJL@FEAIGE?CDNJCRBFF@HA@@@BADK@CLJFBFJ@@DADKB?FJHB?@AAMBAND?DEH?DNF@NFH?BWDJP?PDPL@`@[@?HLD?DIF@LNB?JGpBnApATz@YXb@ADF\\CNd@^?DJLFRCVFXB@@CAEBGF@PIDALPHBRCLb@?F[P_@JEBS@MCBXTz@C`Dp@Pf@A`@TDTk@z@kAf@_AV[@S_@}Aw@WCAIWAUPEZ_@CHd@LIP\\hAp@EVm@Is@WqACGTt@`Az@ILDTfAyBCWZ?VYVsAsCMFg@g@[k@SCIOUQMOQIHW{@kABOVMJK^QC_@a@OIQDa@Ea@GWSKUAc@kA{@_@cApA]GCQSUkBAUEc@Bw@CWGO@@EOCgBoAg@Yt@{@fAoAf@_Ak@]FSl@NDA@CUYI}@l@_@UmB?oAQa@A_@CEAKRLvA^n@cAh@?pAZHVd@f@d@Lh@KVF',  // 205 pts
+  "Ningi": 'u}P}bUNJPDGLBBHDJCNMb@A@?BKCGVE@BHA?BJBDLXRDEZIB@@HLDBFRPLBHFJ@LND@N?NV@HABPLBFFDFF?FFD?JJBH?BFDAB@FH?FFDD@?BFFLBFHADF??CLDBAZVJDAHBBABBNC@HHDLBDPP?FLR@FNJFAHBLLXHREh@HLAPMF??FMDAHTb@F?BSD@AZF@GLRn@Fb@?LEVGJDf@Kr@@JVHFABGF?AJ@JBDHDRjA?d@HH?DABg@Jy@Ee@@yDb@cBv@G@wBM@FGd@e@\\NhAa@Ra@Hk@FyAFmBd@YCGEa@FEIYIOKMA]OSCCEOEAG]MK?MEQDQIUBKAQMu@WISEAEGAIGAGBMG?CGK?CMIOE?EG?IGO@KISGO@WMSHG?EIKACE]SUCKBKESYEAGAUDMAQCAAEKMM?IBCB?LDDCFQEWIQ?GM[AQGEKCQIAMUKCIDu@JQDYCg@@g@DQMSOKQSOKBa@CC\\g@AMNMREFKLk@EEQCCCCWTG@IBC@IKQFMBWVELIBQEWAo@GIIIEK@KbB??Ch@?V@ZD@HDD?D?FDDAHNVd@QF@?@FDFCDB\\IFGFC\\CHGPAZa@b@[x@WHGDJHG@FB@HI?HLGADBBNMRNRADQFApBZd@J^B',  // 290 pts
+  "Warji": '}wQo}TCVGLJPAHCBAHUFBVBBPBDDMj@GJSDOL@L]f@BBC`@NJPRNJLREPk@EIBGC[DALINa@Gs@FEDIMi@Ac@KQJCD?^K\\kAMESIIs@LF[?OIUJSCUcAa@AYVs@I[?a@Pm@GCAICCLABCT@V{@LC`@cBHBFABBDAPFF@FD?DBFB?@BJAF?DHNF@DB?DF^@@CAADAD@ZEABB@ABHCHDBPB@?DC?@BVA?BF?BD@AF@FD@A@BJ@JCFOJDZKj@ETE',  // 115 pts
+  "Ganjuwa": 'c_SskSQDc@YEUk@G?a@y@MCOHMJATQ@KGS@IIOc@WQ@Kc@AWCIUG_@LSUWKOBo@W{@NS?Gc@ISUSCK?KBGCEC?AI@EDC?CEK@IGAKS?[ICAGICEKI@ACAKKGXW?WV[xBBUgAME{@Hu@aAFUpABr@Vl@HDWiAq@Q]MHIe@^BD[TQV@@HVB|Av@R^ZA~@WjAg@j@{@EUa@Ug@@q@QBaDU{@CYLBRADC^KZQ?GNEDHDFAFBJJ@JFL@DD`@UHGNANDh@RRVFLDBDDBRN\\EDN^CNY`@_@DSFQLc@h@BLx@AFDZDRCL?HEDBZEZKPQAy@n@Bv@f@ZFh@M\\DFZf@Cd@YjAi@lA@PBLOHEJKFO@Qr@MHHDRjALJ]?_@BEPKb@Jh@@HLDEr@G`@FHO@MZEFBHCj@DAf@Bf@EXKPEt@BHTJ@LPHJBFD@PLZ?FHPDVGPEBMEC?CB?HLLDJ@@PBL@TEF@D@RXJDJCTB\\RBDJ@DHF?RIVLNARFJHNAHFF??DNDLH?BFJ?Bw@v@kFdCQIk@NOHCj@cAp@k@p@YTU@g@Oa@?OL?FERMRQ@CBCFQBEDAHIJOLOMc@PLT@RGNIb@KNIDJn@ONi@HECI?KXEZBHF~@UHOB{@O[DE`@q@CiAO_ABKEZ{@ICEEGYUC]?a@DMCE@][Cm@GK_@IMPI@UVSLGCSAII_@?YGG@UEIDSEo@^CD',  // 302 pts
+  "Kirfi": 'meTa_SOu@^c@v@u@EOAS@WKOK[A{@?I|@o@S[FSRELRBJ`BmAVYNE`@RFMVKd@?FBF?bBcCd@[l@_@V[Uu@J[p@MPAFY|@q@F@AHDJ?BEBAD@HB?BDCF?JBJTRHRFb@R?z@On@VNCVJRT^MTFBH@VJb@PAb@VHNAHFRAJUPK@ILBNx@L?`@j@FDTb@XPEFRTD@LCDBNEv@OJLLRHLJEn@HR?NCDCAGFECWAWBQJSCIFATQXE??BCAC?CFE@E@?DIACBICCCIBAA@CE?GGKCGBGAM@QAACMAIBCBQDMEWBIECBEASBCEOLM?WHW?_C\\[@e@GM?MB]CQDKHOBGFABWHKHEJOPEAOc@I?WO?WSEGMEAO?WMc@`@KBQVi@Fe@EuBIg@D',  // 172 pts
+  "Alkaleri": 'qlT}wQe@]CUHAv@u@@EIE@GAa@DM@OIKG[@[AMQ]GE?CEEFeA@EL@FCHQDUAc@Zc@?St@g@t@}@^SPQNK`A[XQn@u@XK|A{@TO?YHYAYEKI?IUW]U@s@c@WDY?MEWe@BWEW_@m@EUWQKWBIf@EtBHd@Dh@GPWJCb@a@VLN?D@FLRD?VVNH?Nb@D@NQDKJIVI@CFGNCJIPE\\BLCL?d@FZA~B]V?VIL?NMBDRCD@BCHDVCLDPEBCHCL@@BP@LAF@FCJBFFD?AB@@HCBBHBBCH@?EDADABGB?B@?CD?N?HFF?JL?PF@?HJr@H@LE^?FCTNAFDLMJBLH?LPJCPB?LBJAJMTI@V\\h@~@HDXFbADTX@LCTEDJRX^CHJLAFIF?BGDGJJJN@BDVCHKLYRIL@PLFGDAFDBn@V\\n@\\BDKNMDAD@BRLTZNNp@d@PFH?BIFA@SHODMDGJCR?LHl@AT?JLD@XTGHOLY`@HL?RMDEF@JKFSS}@Pa@?Sn@HLLLHTRBBDBFLv@GR}@f@Qb@a@NYBYHUYWIS?OAq@OEEI@ADIEc@C[JU@MFCP@RIRKEM?OBY?EBGPCBYIeAKMBe@CeADGJC?q@\\ENIHWP]Fs@n@g@XSHi@LWLO?_@NYJWP[DSHCRQ\\OH]dAc@FyCh@wH^}GwEmAeBYQ',  // 295 pts
+  "Bauchi": 'oaSoaSPY@UHGRBPKVCV@DBFGB@BE?OISDo@MKSIMMNKDw@COBEAMUEGSBEn@_@RDHETDFAXF^?HHR@FBRMTWHALQ^HFJBl@\\ZDALB`@E\\?TBFXDDHB[z@JD~@ChANp@BDa@ZEz@NNCTIG_ACID[JYH?DBh@INOKo@HEJOHc@FOASMUb@QNLNMHK@IDEPCBGBCPALSDS?GNM`@?f@NTAXUXVTXBTd@TMR?BG@?DDB?FINDJ?RILCVGDMVDL@XCBG?EFMDi@JKDGRMF@RDHCD@NB@FLF?DJCB@BE\\BBABKD?HGD@NIL@JCB?DDNFHx@x@L^@VFZCJ\\FTCT@LL?BEAQ^UJCDk@D|@t@IHRPIn@]XHHAh@]ZY^qArABXAFU\\?FFLMDS@ILGNS?CEKCW?WR]HCD@d@MA]RMZYUEAKMU?m@@MIS?KBEFELINARG@CHI?QGq@e@OOU[SMAC@ELEJOCEo@]W]Co@GEE@GFQMMASHMXIJWBCEOAKKFKFE?CHG@GKMBIY_@KSDEBUAMUYcAEYGIEi@_AW]HALU@KCK?MQCKBMQI?CMLKEM@GUOGB_@?MDIAKs@?IGA?QKMG?IGO?',  // 274 pts
+  "Toro": 'cfPwgSEHC@]F_AVy@?e@FO?GBKDK^GHERKP@f@\\^DJ?`@@FF@@^?ZwAp@GP@R?RHR?LCJJdA^RXbCI@EJE??LCBSJ]b@s@CDa@AEIEAMDMAE@CECYRMBGDIBU?WCQGc@Em@e@SWICGAa@RSDS?BFg@FSCc@Oe@?q@b@FHhALc@vH[Zs@B_@G?EJYa@WHY?ICC]AWEOGMDU@KG[ICEEw@BEDa@NSDQASCIBA@KIM?E@ELBBKLC?KI@O?C]GKAIGo@O?MU?CFGOm@SYs@g@I?GDKC?FOH?BKLUAIBCFSDIFa@@[HKkAQ?a@Sk@DSa@[QIIA[HSGE]\\?BQVDR}@u@j@EBETKP_@D@?CMMUAUB]GBKG[AWM_@y@y@GIEO?EBCAKHMAOFE?IJE@CCCD]ACBCEKG?GMCAAOBEEIASLGFSJEh@KLEDGF?BCAYEMLWFEBWHM?SEKHO?GEC?EFA?CLSe@UCUUYYWj@q@bAq@Bk@NIj@OPHjFeCv@w@LFFCF@@HDFD@HRt@VPLJ@TCPHPELDJ?\\L@FNDBDRB\\NL@NJXHDH`@GFDXBlBe@xAGj@G`@I`@SOiAd@]Fe@AGvBLFAbBw@xDc@d@Ax@DEj@a@~@gAv@MTQn@YZGXDh@FJl@HDDnAlCAFS~@Pj@B`@LL@H@RENA`@d@h@HDFR?FKBEFMDCFE?OFG?UXAPEAA@BDC?KJE?A@DFGBAHE@I?',  // 309 pts
+  "Dass": '{qQawRZI`@AHGREBGHCT@JM?CNI?GJBFEH?r@f@RXNl@GF?BLTN?Fn@@HFJB\\N?HA?JMBCJMCAD?DHLAJC@BH@REPORE`@CDDv@BDZHJFUz@I?KF]Wk@Ge@KYOCEk@Gg@KKDIJQF_@EOHOBMG@Wo@A@p@MV?J[OMOEKMEIPKCU@IO?Yi@n@GEMAMQIASk@DW\\D^?NEL?BMEe@Xc@NMNABGx@?@EOa@ME_@g@G?QIVQBC?GHC@EL?XU@QHGD?LYNG@E\\CBCEK@CVAPC',  // 121 pts
+  "Tafawa Balewa": 'ydRmjRL[\\SL@Ae@BE\\IVSV?JBBDR?FOHMRALEGM?GT]@GCYpAsAX_@\\[@i@II\\YHo@SQHIESPW?C\\]FDIR@ZHHZPR`@j@E`@RP?JjAQBW@ABDJCB]BADOFMXE?IFAPYTM?ADIB?FCBWPPHF?^f@LDN`@ADy@?CFO@OLYb@Dd@CLM?OD_@?]EEVRj@H@LPL@FDh@o@?XHNTAJBHQLDDJLNZN?KLWAq@n@@AVLFNCNI^DPGHKJEf@Jj@FBDXNd@Jj@F\\VJGH?T{@TALENFVD\\@BB?HIX`@VKX?D^FTt@LRRLNVXXFFL?DDREJB`AXNJBFCDKFg@XUTKDEJKHK^MDcBFc@c@EJE`@EBDT?FLZANWTLTq@LWTb@EHt@SPiA|@{A@ITCRi@`AuBBiDBi@mAXUv@HNNRKNO`@OP?JFHC@S^C@EJC@A^KR[TKHMZUa@a@IOIGGSBIKE?MDADGGGSACLGFMD[k@BMC]WKEIE?GOIAMOXONTJBLKFMHETGRHJJJ?RM\\MKa@GIWLI@WKK@MLIEAKKKQ@EJ_@BECUDSe@]h@[?M@]R_@MDFIHGDQBMHSEG@AGQAIKON?FK@CEGAIFKEBJo@Jg@@SJ]LMNKDa@Dk@ES@GPGBDNDBCB@JCH?JFJCHBJCJFJDTDB?DGFAHCAENCBAJ_@EM_@OC}BOIEQ@g@JKGg@Ge@SS]AO`@uABUXIXC`@OPc@|@g@FSMw@CGCESCIUMMIMRo@`@?|@QRRJGAKDGLE?SIMXa@NMFI',  // 340 pts
+  "Bogoro": 'quQerQLK?IOQAQONE?QEM@IEEBABIB?BGFGA@Di@XE?OSQESFIHQFWISAe@IYB]Om@c@e@k@IA@KBCDOB@@IFG?EECEUGKBKCKBIGK?KBIAKBCECEOFCFQRAj@D`@EJELO\\MRKf@An@KCKJDHGF@BDJA?GNOHJP@@FFARDLIPCFEHIEG^L\\SLAZ?\\i@Rd@TEDB^CDKPAJJ@JHDLMJAVJHAVMFHJ`@]LSLK?KKSIUFIDGLMJKCOUYNLNH@FND?DHVJB\\CLZj@LEFGBMR@FFEFE@?LJDCHFRHFHN`@`@[TILUJSZ_@JA@KBAD_@BARIBKGQ?a@NONSJOOw@I',  // 155 pts
+};
+/* State silhouette, derived from the union of the 20 rings above so that it
+   coincides with them exactly. */
+const STATE_RING = 'gqPa}TGE?GGGGECGQM@CAIOWO?EAMOKAIGMCSQCGMEAICA[HEDYSEMKC?CI@ACWDBFCJA?c@@OLKBIECCFMQEOK_@Ce@KqB[G@EPS@SOOLCC@EMF?IIHCAAGIFEKIFy@Vc@Z[`@Q@IF]BGBGF]HECGBGE?AGAe@POW@IEE?G?EEEAI[EWAi@??BcB?AJDJHHFH@n@DVCPMHWDUDk@D[JKEGNKBKAACA@GEGAA@CEG??CW@ACB??ECACQIEIB@CCA@C[DEAE@@@AB_@AEGC?AEOGEIG?K@ACC?CG?EGEGAQGE@CCG@ICa@bBMBWz@UACBM@BB@HFBQl@?`@HZWr@@XbA`@BTKRHT?NGZAPGNKJIDMNQCmAAkAh@e@Xg@BG[]Ei@L[Gw@g@o@C@x@QP[J[DECIDM?SB[EGEy@@CMb@i@PMRG^EXa@BOO_@DEO]CSEEECGMSWi@SOEO@IFa@TEEMAKGKACK@GEGEIODMc@SBICMQE@QHGACF@DABCAGYBWGSKM?Ee@_@BOG]@EDCHAT?XBVBl@Cf@Dr@WBGFCVEj@EX@RFZCTGJELOJCPHLCR@CSZMb@YJEh@FdA@^FXGLI\\MNC@GD@LGRSLc@x@ECEGu@Z?h@W?QECEA@SF?FOIMASRQ?OGYDSACDIJIF?POlBl@Xg@DIA[BQG[GC[[QO]QACToAQOKUb@IKQBE@?@GH@DE?GCCY@COBYFS@[MSEEDMr@@b@aAAEHSdC^P?VALEh@Cn@KNK?ACCD??DB?BCF??EFAAQA?C@EGA@ACBA?CEBAIIE@EC?GE?AEA?CBA?AGAEDECI@CEE?ACOAEOEi@C{@HGAWIKMECB?BE?EHKAE@@FCFEAABo@O_@ECEGBQK]IE@AEI@EGSCGCI?MIc@EmAaASSKGEBMESI[AAECAACE?ACEBACI@AEQACA?COCAHC@I?COECE@OMYI]GIGI?CDM@KFAAE?GIA@?AC??FECE@?GMGC@?@E?AADAAC?ACAABCA@EKCCBCKA@?BEEC@CHC?AEE@CKDE?EIK@CAIEDIAA@E?ABCAABI?ECG@CCBA?AIAAAAADEEGC?CDEBGCCE?DSBEG@ECAEKE?DE?CE?C@MBCG@EFCBGDB?GCE@CFMTo@AWGc@?QMSCWG[Nc@Re@FgAu@eAI]_@m@ECE@I?@C?IBBB?EMPDCGDEGEEI@KMYYAIOAI_@UUUx@uA]?c@s@{@H]Jm@JYBIGG?CBCCKAIKc@WYAa@J]@GBEXIB[BSEeBs@E?m@S_@E?PEHIGM@EMEBE?CCEIM?GGM@AC?AEA\\_@CICAS??AAEB?H@LC@CCCCAC@ACOKOGw@@QBoA\\o@XgAp@YrEWvBKd@EFGPAhACTExAOnAF`@IT]HGDGXHz@Gb@D`AEBFJDEFBEH?FI?DHCJABHDIBAFB?@EB?BFCJNB@DC@CP@@DED?BJCF@BDEDB?DE?A@@H@@Ud@G|@o@Xe@`@c@t@u@Bm@bB@jAJh@OfBBnBCn@Ed@MXRd@@PCRA\\GH@RCH?JBL@JBD@^P`@?nATlBm@^H|@TXABE@m@OGRj@\\g@~@gAnAu@z@f@XfBnANBADNAVFv@Bb@CTDjB@RTBP\\FbAqAz@^b@jAT@RJFVD`@E`@HP`@NB^_@PKJWLCNz@jAIVPHLNTPHNRBZj@f@f@LGrArCJF@J@BHADJHB@FHB?ZJR}@p@GXQ@q@LKZTt@WZm@^e@ZcBbCG?GCe@?WJGLa@SODWXaBlACKMSSDGRRZ}@n@?H@z@JZJNAV@RDNw@t@_@b@Nt@CHJVVPDT^l@DVCVVd@LDX?VEr@b@TAV\\HTH?DJ@XIX?XUN}Az@YJo@t@YPaAZOJQP_@Ru@|@u@f@?R[b@@b@ETIPGBMAADGdADD?BFDP\\@LAZFZHJANEL@`@AFHDADw@t@I@BTd@\\XPlAdB|GvEvH_@xCi@b@G\\eANIP]BSRIZEVQXK^ON?VMh@MRIf@Yr@o@\\GVQHIDOp@]B?FKdAEd@BLCdAJXHBCFQDCX?NCL?JDHSASBQLGTAZKb@BHD@EHADDp@NN@R?VHTXCTa@tA@NR\\d@Rf@FJFf@KPAHD|BNNBL^^DH@d@j@l@b@\\NXCd@HR@VHPGHIRGPDNRD?h@YAEF@FG?CHC@CDCHDLAPDD?NO@PNP?HMJYTh@lAhDCtBCh@aABSHUzAAhA}@RQIu@c@DVUp@MMUVU@OM[?GEUDCDa@DKb@b@bBGLEJ_@JIDKJETUf@YJGBECGOKaAYKCSDEEM?GGYYOWSMMSUu@r@CZ[b@wHiAMGIp@c@d@?b@NRBf@GCGR?RE`@SF@HBRVl@d@b@DPFVBT?HCFELCXSDBAB@DEL@LHD@DE`@r@B\\c@RKBC?MD?DKHAYcC_@SKeABK?MIS?SASFQvAq@?[A_@GAAG?a@EK]_@Ag@JQDSFIJ_@JEFCN?d@Gx@?~@W\\GBADIH?DA@IFCEG@AD?JKB?CE@AD@@QTYF?NGD?BGLEDGJC?GGSIEe@i@@a@DOASAIMMCa@Qk@R_A@GoAmCEEm@IGKEi@FYX[Po@LUfAw@`@_ADk@f@K@C?EII?e@SkAIECEAK@KG?CFG@WIAKJs@Eg@FKDW?MGc@So@FMGA@[EACRG?Uc@@ILE?GG?QLM@i@ISDYIMMICG@OKAGMS?GQQCEEMIIBACO@CCC@IKE[WC@ME?BG?@EGIMCGG?CEAGE?GGICAE@CGI?KC?K';  // 1199 pts
+
+/* Polyline decode. Mirrors the encoder in _build/gen_geometry.py. */
+function decodePoly(s){
+  const pts = [];
+  let i = 0, x = 0, y = 0;
+  while (i < s.length){
+    let r = 0, sh = 0, b;
+    do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+    x += (r & 1) ? ~(r >> 1) : (r >> 1);
+    r = 0; sh = 0;
+    do { b = s.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32);
+    y += (r & 1) ? ~(r >> 1) : (r >> 1);
+    pts.push([x / 1000, y / 1000]);
+  }
+  return pts;
+}
+
+/* [name, [ward names...], polling units]. Order drives lga.i, agent ids and
+   sidebar order; it runs roughly north to south. "Dambam" was misspelled
+   "Damban" before the real boundary data forced the correction.
+
+   All 212 ward names are the real INEC registration areas, scraped from the
+   published polling-unit listing (see DATA-SOURCES.md). Bauchi has 212 wards,
+   10-12 per LGA — not the ~323 the v1.0 blueprint asked for, which was
+   arithmetically impossible anyway (its own "5 to 15 per LGA" caps at 300).
+   Ward *boundaries* do not exist publicly at any level, so the dots inside each
+   LGA are indicative positions, not surveyed ward centres. */
+const LGA_DEF = [
+  ['Zaki', ['Alangawari/Kafin/Larabawa', 'Bursali', 'Gumai', 'Katagum', 'Mainako', 'Maiwa', 'Makawa', 'Murmur South', 'Murmur North', 'Sakwa', 'Tashena/Gadai'], 261],
+  ['Gamawa', ['Alagarno/Jadori', 'Gadiya', 'Gamawa', 'Gololo', 'Kafin Romi', 'Kubdiya', 'Raga', 'Tarmasuwa', 'Tumbi', 'Udubo', 'Zindi'], 289],
+  ['Itas/Gadau', ['Abdallawa/Magarya', 'Bambal', 'Bilkicheri', 'Buzawa', 'Gadau', 'Gwarai', 'Itas', 'Kashuri', 'Mashema', 'Zubuki'], 235],
+  ['Katagum', ['Bulkachuwa/Dagaro', 'Buskuri', 'Chinade', 'Gambaki/Bidir', 'Madachi/Gangai', 'Madangala', 'Madara', 'Nasarawa Bakin Kasuwa', 'Ragwam/Magonshi', 'Tsakuwa Kofar Gabas/Kofar Kuka', 'Yayu'], 364],
+  ['Jama\'are', ['Jama\'are A', 'Jama\'are B', 'Jama\'are C', 'Jama\'are D', 'Dogon Jeji A', 'Dogon Jeji B', 'Dogon Jeji C', 'Galdimari', 'Hanafari', 'Jurara'], 133],
+  ['Shira', ['Andubun', 'Beli/Gagidaba', 'Bukul/Bangire', 'Disina', 'Faggo', 'Kilbori', 'Sambuwal', 'Shira', 'Tsafi', 'Tumfafi', 'Zubo'], 239],
+  ['Giade', ['Chinkani', 'Doguwa South', 'Doguwa Central', 'Giade', 'Isawa', 'Sabon Sara', 'Uzum A', 'Uzum B', 'Zabi', 'Zirrami'], 145],
+  ['Misau', ['Ajilin/Gugulin', 'Beti', 'Gwaram', 'Hardawa', 'Jarkasa', 'Kukadi/Gundari', 'Sarma/Akuyam', 'Sirko', 'Tofu', 'Zadawa'], 256],
+  ['Dambam', ['Dagauda', 'Dambam', 'Gargawa', 'Garuza', 'Gurbana', 'Jalam Central', 'Jalam East', 'Yame', 'Yanda', 'Zaura'], 163],
+  ['Darazo', ['Darazo', 'Yautare', 'Gabarin', 'Gabciyari', 'Konkiyal', 'Lago', 'Lanzai', 'Papa', 'Sade', 'Tauya', 'Wahu'], 270],
+  ['Ningi', ['Balma', 'Bashe', 'Burra/Kyata', 'Dingis', 'Jangu', 'Kudu/Yamma', 'Kurmi', 'Nasaru', 'Ningi', 'Sama', 'Tiffi/Guda'], 371],
+  ['Warji', ['Baima South/East', 'Baima North/West', 'Dagu East', 'Dagu West', 'Gabanga', 'Katanga', 'Tudun Wada East', 'Ranga', 'Tiyin', 'Tudun Wada West'], 142],
+  ['Ganjuwa', ['Ganjuwa', 'Gungura', 'Kafin Madaki', 'Kariya', 'Kubi East', 'Kubi West', 'Miya East', 'Miya West', 'Nasarawa South', 'Nasarawa North', 'Yali'], 253],
+  ['Kirfi', ['Badara', 'Bara', 'Beni A', 'Beni B', 'Dewu Central', 'Dewu East', 'Kirfi', 'Shango', 'Tubule', 'Wanka'], 154],
+  ['Alkaleri', ['Alkaleri', 'Birin/Gigara/Yankari', 'Dan Kungibar', 'Futuk', 'Gar', 'Gwana/Mansur', 'Gwaram', 'Maimadi', 'Pali', 'Yalo', 'Yuli/Lim'], 281],
+  ['Bauchi', ['Birshi/Miri', 'Dan\'iya Hardo', 'Dandango/Yamrat', 'Dawaki', 'Galambi/Gwaskwaram', 'Kangyare/Turwun', 'Kundum/Durum', 'Majidadi A', 'Majidadi B', 'Makama/Sarki Baki', 'Mun/Munsal', 'Zungur/Liman Katagum'], 894],
+  ['Toro', ['Jama\'a/Zaranda', 'Lame', 'Mara/Palama', 'Rahama', 'Rauta/Geji', 'Ribina', 'Tama', 'Tilden Fulani', 'Toro/Tulai', 'Wonu', 'Zalau/Rishi'], 423],
+  ['Dass', ['Bagel/Bajar', 'Baraza', 'Bundot', 'Bununu Central', 'Bununu South', 'Dott', 'Durr', 'Polchi', 'Wandi', 'Zumbul/Lukshi'], 139],
+  ['Tafawa Balewa', ['Ball', 'Bula', 'Bununu', 'Dajin', 'Dull', 'Kardam A', 'Kardam B', 'Lere South', 'Lere North', 'Tapshin', 'Wai'], 286],
+  ['Bogoro', ['Bogoro A', 'Bogoro B', 'Bogoro C', 'Bogoro D', 'Boi A', 'Boi B', 'Boi C', 'Lusa A', 'Lusa B', 'Lusa C'], 123]
+];
+
+const RINGS_LL = LGA_DEF.map(d => {
+  const enc = LGA_RINGS[d[0]];
+  if (!enc) throw new Error("no boundary ring for LGA " + d[0]);
+  return decodePoly(enc);
+});
+const STATE_LL = decodePoly(STATE_RING);
+
+/* Projection -> user units, 1000 tall. Longitude is scaled by cos(mid-latitude)
+   so the state is not stretched east-west; at 11°N that is a ~1.8% correction
+   the old schematic map skipped. */
+const PAD = 30, H = 1000;
+let lon0 = Infinity, lon1 = -Infinity, lat0 = Infinity, lat1 = -Infinity;
+for (const p of STATE_LL){
+  if (p[0] < lon0) lon0 = p[0];
+  if (p[0] > lon1) lon1 = p[0];
+  if (p[1] < lat0) lat0 = p[1];
+  if (p[1] > lat1) lat1 = p[1];
+}
+const KX = Math.cos((lat0 + lat1) / 2 * Math.PI / 180);
+const SCALE = (H - PAD * 2) / (lat1 - lat0);
+const W = (lon1 - lon0) * SCALE * KX + PAD * 2;
+const proj = (lon, lat) => [PAD + (lon - lon0) * SCALE * KX, PAD + (lat1 - lat) * SCALE];
+
+const CELLS = RINGS_LL.map(r => r.map(p => proj(p[0], p[1])));
+const OUTLINE = STATE_LL.map(p => proj(p[0], p[1]));
+
+function polyArea(p){ let a = 0; for (let i=0;i<p.length;i++){ const q=p[(i+1)%p.length]; a += p[i][0]*q[1]-q[0]*p[i][1]; } return a/2; }
+function polyCentroid(p){
+  let a = 0, x = 0, y = 0;
+  for (let i=0;i<p.length;i++){ const q = p[(i+1)%p.length]; const f = p[i][0]*q[1]-q[0]*p[i][1];
+    a += f; x += (p[i][0]+q[0])*f; y += (p[i][1]+q[1])*f; }
+  a *= 0.5; if (!a) return p[0] || [0,0];
+  return [x/(6*a), y/(6*a)];
+}
+function inPoly(pt, poly){
+  let c = false;
+  for (let i=0, j=poly.length-1; i<poly.length; j=i++){
+    const xi=poly[i][0], yi=poly[i][1], xj=poly[j][0], yj=poly[j][1];
+    if ((yi>pt[1]) !== (yj>pt[1]) && pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi)+xi) c = !c;
+  }
+  return c;
+}
+function distToEdge(pt, poly){
+  let best = Infinity;
+  for (let i=0;i<poly.length;i++){
+    const a = poly[i], b = poly[(i+1)%poly.length];
+    const dx = b[0]-a[0], dy = b[1]-a[1], L = dx*dx+dy*dy;
+    let t = L ? ((pt[0]-a[0])*dx + (pt[1]-a[1])*dy)/L : 0; t = clamp(t,0,1);
+    const px = a[0]+t*dx-pt[0], py = a[1]+t*dy-pt[1];
+    best = Math.min(best, Math.hypot(px,py));
+  }
+  return best;
+}
+function bbox(p){
+  let x=Infinity, y=Infinity, X=-Infinity, Y=-Infinity;
+  for (const q of p){ if (q[0]<x) x=q[0]; if (q[0]>X) X=q[0]; if (q[1]<y) y=q[1]; if (q[1]>Y) Y=q[1]; }
+  return { x, y, X, Y };
+}
+
+/* ---- interior sampling -------------------------------------------------
+   Real LGA rings carry 105–375 vertices, where the old Voronoi cells had
+   about 8. inPoly and distToEdge are both O(vertices), so the previous
+   rejection sampler — unbounded retries, one distToEdge per candidate —
+   would burn millions of operations per LGA, and when it gave up it pushed
+   the area centroid once per unplaced ward: every remaining dot stacked on
+   one spot, and for a concave LGA that spot can lie outside the polygon
+   altogether.
+
+   Instead, score a fixed jittered grid once per LGA and keep the interior
+   cells with their distance to the nearest edge. One bounded pass, and the
+   result feeds both ward placement and label anchoring.
+
+   The polygon is flattened into typed arrays and distances compared squared, so
+   there is one sqrt per surviving point and none per edge. Not premature: the
+   readable version, built on nested arrays and Math.hypot, took 4.7 s for the 20
+   LGAs — a visible freeze before first paint. inPoly/distToEdge above are the
+   same maths written plainly, and are what _build/verify_stage1.js checks this
+   against. */
+const GRID = 30;   // 900 candidates per LGA; ~300 survive, for at most 24 dots
+function interiorGrid(poly, seed){
+  const n = poly.length;
+  const px = new Float64Array(n), py = new Float64Array(n);
+  const ex = new Float64Array(n), ey = new Float64Array(n), inv = new Float64Array(n);
+  for (let i = 0; i < n; i++){
+    const a = poly[i], b = poly[(i + 1) % n];
+    px[i] = a[0]; py[i] = a[1];
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    ex[i] = dx; ey[i] = dy;
+    const L = dx * dx + dy * dy;
+    inv[i] = L ? 1 / L : 0;
+  }
+  const bb = bbox(poly), r = mulberry32(seed);
+  const cw = (bb.X - bb.x) / GRID, ch = (bb.Y - bb.y) / GRID;
+  const out = [];
+  for (let gy = 0; gy < GRID; gy++){
+    for (let gx = 0; gx < GRID; gx++){
+      const qx = bb.x + (gx + 0.15 + r() * 0.7) * cw;
+      const qy = bb.y + (gy + 0.15 + r() * 0.7) * ch;
+      let inside = false;
+      for (let i = 0, j = n - 1; i < n; j = i++){
+        if ((py[i] > qy) !== (py[j] > qy) &&
+            qx < (px[j] - px[i]) * (qy - py[i]) / (py[j] - py[i]) + px[i]) inside = !inside;
+      }
+      if (!inside) continue;
+      let best = Infinity;
+      for (let i = 0; i < n; i++){
+        let t = ((qx - px[i]) * ex[i] + (qy - py[i]) * ey[i]) * inv[i];
+        if (t < 0) t = 0; else if (t > 1) t = 1;
+        const dx = px[i] + t * ex[i] - qx, dy = py[i] + t * ey[i] - qy;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < best) best = d2;
+      }
+      out.push({ p: [qx, qy], d: Math.sqrt(best) });
+    }
+  }
+  return out;
+}
+
+/* Deepest interior point — an approximate pole of inaccessibility. Used to
+   anchor LGA labels, because the area centroid drifts outside concave shapes
+   like Toro, Itas/Gadau and Tafawa Balewa and would print the name over a
+   neighbour. */
+function poleOf(cand, poly){
+  let best = null;
+  for (const c of cand) if (!best || c.d > best.d) best = c;
+  return best ? best.p.slice() : polyCentroid(poly);
+}
+
+/* Farthest-point sampling over the interior grid: spreads n ward dots evenly
+   and can never stack them. The small d² bias keeps dots off the border. */
+function spread(cand, n, poly){
+  const fallback = polyCentroid(poly);
+  if (!cand.length) return Array.from({ length: n }, () => fallback.slice());
+  const pool = cand.map(c => ({ p: c.p, d: c.d, used: false }));
+  let seed = pool[0];
+  for (const c of pool) if (c.d > seed.d) seed = c;
+  seed.used = true;
+  const pick = [seed.p.slice()];
+  while (pick.length < n){
+    let best = null, bestScore = -1;
+    for (const c of pool){
+      if (c.used) continue;
+      let m = Infinity;
+      for (const q of pick){
+        const dx = q[0] - c.p[0], dy = q[1] - c.p[1], d2 = dx*dx + dy*dy;
+        if (d2 < m) m = d2;
+      }
+      const score = m + c.d * c.d * 0.15;
+      if (score > bestScore){ bestScore = score; best = c; }
+    }
+    if (!best) break;
+    best.used = true;
+    pick.push(best.p.slice());
+  }
+  while (pick.length < n) pick.push(fallback.slice());
+  return pick;
+}
+
+/* ============================================================
+   3. MOCK DATA
+   ============================================================ */
+const FIRST = ["Aminu","Musa","Ibrahim","Abubakar","Sadiq","Umar","Yakubu","Hassan","Husseini","Bashir","Nasiru","Garba","Sani","Idris","Kabiru","Aliyu","Salisu","Auwal","Danladi","Jibrin","Mustapha","Lawal","Adamu","Bello","Haruna","Isa","Zainab","Hauwa","Aisha","Fatima","Maryam","Halima","Rakiya","Amina","Saratu","Binta","Hadiza","Ladi","Rifkatu","Talatu","Naomi","Yohanna","Danjuma","Istifanus","Markus","Jummai","Grace","Salamatu"];
+const LAST = ["Buba","Umar","Musa","Adamu","Bala","Yusuf","Gambo","Tijjani","Dauda","Shehu","Maigari","Hamza","Barau","Zubairu","Abdullahi","Suleiman","Ahmad","Bappah","Gidado","Yau","Wakili","Manu","Kwami","Dogara","Tula","Zang","Jauro","Mohammed","Aliyu","Sale"];
+
+const HOUR = 3600e3;
+/* The full ward stipend, in one place. It is read four times — when the roster is
+   seeded, when a saved "paid" mark is restored, when markPaid writes one, and when
+   renderRight totals what is still owed. An outstanding figure computed against a
+   different literal than the one that pays it is a silent arithmetic bug, and four
+   copies of a number is how that happens. */
+const STIPEND_FULL = 75000;
+const lgas = [];
+const agents = [];
+let aid = 0;
+LGA_DEF.forEach((d, i) => {
+  const [name, wardNames, pollingUnits] = d;
+  const lga = { i, name, wards: wardNames.length, pollingUnits,
+                cell: CELLS[i], centroid: polyCentroid(CELLS[i]), agentIds: [] };
+  // one bounded interior pass per LGA, reused for ward dots and the label anchor
+  lga.grid = interiorGrid(lga.cell, 1000 + i * 77);
+  lga.pole = poleOf(lga.grid, lga.cell);
+  wardNames.forEach(wname => {
+    // seed the board so it opens with a believable mix, weighted toward reporting
+    const r = rng();
+    let hours;
+    if (r < 0.58) hours = rng()*22;            // green
+    else if (r < 0.78) hours = 24 + rng()*23;  // yellow
+    else hours = 49 + rng()*140;               // red
+    const payRoll = rng();
+    const paymentStatus = payRoll < 0.62 ? "paid" : payRoll < 0.83 ? "partial" : "unpaid";
+    const full = STIPEND_FULL;
+    const a = {
+      id: aid++, lga: name, lgaIndex: i, ward: wname,
+      name: pick(FIRST) + " " + pick(LAST),
+      phone: "0" + pick(["80","81","70","90","91"]) + String(Math.floor(rng()*90000000)+10000000),
+      lastReport: Date.now() - hours*HOUR,
+      paymentStatus,
+      paymentAmount: paymentStatus === "paid" ? full : paymentStatus === "partial" ? 25000 + Math.floor(rng()*4)*5000 : 0,
+      calls: []
+    };
+    agents.push(a);
+    lga.agentIds.push(a.id);
+  });
+  lgas.push(lga);
+});
+const TOTAL_WARDS = agents.length;
+const TOTAL_PU = lgas.reduce((s, l) => s + l.pollingUnits, 0);
+
+/* The three senatorial districts, declared by NAME and never by LGA_DEF index.
+   LGA_DEF happens to be ordered north-to-south, so the zones fall out as the
+   contiguous blocks 0-6 / 7-12 / 13-19 — do NOT exploit that. It is a coincidence
+   of the scrape order, and a future ward-data regeneration could reorder LGA_DEF
+   and silently rezone the state with nothing to catch it.
+
+   Bauchi South is the candidate's own district. Provenance and the 74/63/75 ward
+   checksum are in DATA-SOURCES.md §7. */
+const ZONES = [
+  ["Bauchi North",   ["Zaki","Gamawa","Itas/Gadau","Katagum","Jama'are","Shira","Giade"]],
+  ["Bauchi Central", ["Misau","Dambam","Darazo","Ningi","Warji","Ganjuwa"]],
+  ["Bauchi South",   ["Kirfi","Alkaleri","Bauchi","Toro","Dass","Tafawa Balewa","Bogoro"]]
+].map(([name, names]) => ({
+  name, home: name === "Bauchi South",
+  // Resolve to LGA objects now and THROW on a miss. A typo would otherwise drop one
+  // LGA from its zone, and the only symptom would be tallies that quietly stop
+  // summing to 212 — the same fail-loud rule RINGS_LL and gen_wards.py follow.
+  lgas: names.map(n => {
+    const l = lgas.find(x => x.name === n);
+    if (!l) throw new Error("ZONES: no LGA named " + n);
+    return l;
+  })
+}));
+(function checkZones(){
+  const seen = new Set();
+  let w = 0;
+  ZONES.forEach(z => z.lgas.forEach(l => {
+    if (seen.has(l.i)) throw new Error("ZONES: " + l.name + " appears in two zones");
+    seen.add(l.i); w += l.wards;
+  }));
+  if (seen.size !== lgas.length) throw new Error("ZONES: " + (lgas.length - seen.size) + " LGA(s) unzoned");
+  if (w !== TOTAL_WARDS) throw new Error("ZONES: ward sum " + w + " != " + TOTAL_WARDS);
+})();
+
+/* Restore saved call logs / payment marks.
+
+   The ".v2" suffix is load-bearing. Both keys index by a.id, which is just the
+   agent's position in the array, so the v1 roster (323 invented wards) and this
+   one (212 real ones) address the same slots with different meanings. Reading a
+   v1 blob here would silently attach every stored call to the wrong agent in the
+   wrong LGA. Bump the suffix again if the roster size or generation order ever
+   changes; the stale keys are simply abandoned, which is the intended outcome. */
+(function restore(){
+  const saved = store.get("prp.calls.v2", null);
+  if (saved && typeof saved === "object"){
+    Object.keys(saved).forEach(k => { const a = agents[+k]; if (a && Array.isArray(saved[k])) a.calls = saved[k]; });
+  }
+  const paid = store.get("prp.paid.v2", null);
+  if (Array.isArray(paid)) paid.forEach(id => { const a = agents[id]; if (a){ a.paymentStatus = "paid"; a.paymentAmount = STIPEND_FULL; a.markedPaid = true; } });
+})();
+function persist(){
+  const out = {}; agents.forEach(a => { if (a.calls.length) out[a.id] = a.calls; });
+  store.set("prp.calls.v2", out);
+  store.set("prp.paid.v2", agents.filter(a => a.markedPaid).map(a => a.id));
+}
+
+/* ============================================================
+   4. STATUS ENGINE — never stored, always computed
+   ============================================================ */
+function statusOf(a){
+  const h = (Date.now() - a.lastReport) / HOUR;
+  return h < 24 ? "green" : h < 48 ? "yellow" : "red";
+}
+/* The status triad, twice. COLOR is what gets PAINTED — SVG fills and strokes —
+   and stays literal 6-digit hex because paintMap() concatenates a two-digit
+   alpha onto it. INK is the same triad as TEXT. On the dark theme the two held
+   identical values; on sand they diverge, which is exactly why the split was
+   built. Both mirror --*-rgb / --*-ink in :root — change the CSS token and its
+   twin here together. */
+const COLOR = { green:"#17753f", yellow:"#b8860b", red:"#c1272d" };
+const INK   = { green:"#16663a", yellow:"#7a5a08", red:"#a01f24" };
+/* LGA fill alpha as a hex suffix, [unselected, selected]. Not uniform: amber is
+   the lightest of the three and the nearest in hue to the sand background, so a
+   single alpha that suits green and red leaves it indistinguishable from the
+   paper. Composited over --panel these give #b9d4c1 sage / #dfc78d gold /
+   #ecbdbb rose. The full-strength stroke, not the fill, separates neighbours. */
+const TINT  = { green:["4d","73"], yellow:["73","a6"], red:["4d","73"] };
+function lgaTally(lga){
+  const t = { green:0, yellow:0, red:0, paid:0, partial:0, unpaid:0 };
+  lga.agentIds.forEach(id => { const a = agents[id]; t[statusOf(a)]++; t[a.paymentStatus]++; });
+  return t;
+}
+function lgaStatus(t){
+  // majority status; ties resolve toward the more urgent colour
+  if (t.red >= t.yellow && t.red >= t.green) return "red";
+  if (t.yellow >= t.green) return "yellow";
+  return "green";
+}
+
+/* ============================================================
+   5. STATE
+   ============================================================ */
+const state = {
+  selected: null,      // lga index
+  activeAgent: null,
+  filters: new Set(),
+  query: "",
+  payAll: false,
+  paused: false,
+  speed: 7000,
+  reports: 0,
+  feed: []
+};
+
+/* ============================================================
+   6. MAP
+   ============================================================ */
+const svg = document.getElementById("map");
+const NS = "http://www.w3.org/2000/svg";
+const view = { x:0, y:0, w:W, h:H };
+const target = { ...view };
+let tweenStart = 0, tweenFrom = null, tweening = false;
+
+svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+
+const defs = document.createElementNS(NS, "defs");
+defs.innerHTML =
+  '<filter id="glow" x="-60%" y="-60%" width="220%" height="220%">' +
+    '<feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>' +
+  '</filter>';
+svg.appendChild(defs);
+
+const gState = document.createElementNS(NS, "g");
+const gShapes = document.createElementNS(NS, "g");
+const gLabels = document.createElementNS(NS, "g");
+const gWards = document.createElementNS(NS, "g");
+gState.appendChild(gShapes); gState.appendChild(gLabels); gState.appendChild(gWards);
+svg.appendChild(gState);
+
+const outlinePath = document.createElementNS(NS, "path");
+outlinePath.setAttribute("d", "M" + OUTLINE.map(p => p.join(",")).join("L") + "Z");
+// fill/stroke live in .state-outline so the silhouette follows the theme token
+outlinePath.setAttribute("class", "state-outline");
+outlinePath.setAttribute("vector-effect", "non-scaling-stroke");
+gShapes.appendChild(outlinePath);
+
+const shapeEls = [], labelEls = [];
+lgas.forEach(lga => {
+  const p = document.createElementNS(NS, "path");
+  p.setAttribute("d", "M" + lga.cell.map(q => q.join(",")).join("L") + "Z");
+  p.setAttribute("class", "lga-shape");
+  p.dataset.i = lga.i;
+  p.setAttribute("tabindex", "0");
+  p.setAttribute("role", "button");
+  gShapes.appendChild(p);
+  shapeEls.push(p);
+
+  const g = document.createElementNS(NS, "g");
+  const t1 = document.createElementNS(NS, "text");
+  t1.setAttribute("class", "lga-label");
+  t1.setAttribute("x", lga.pole[0]); t1.setAttribute("y", lga.pole[1]);
+  t1.style.fontSize = "calc(15px * var(--k))";
+  t1.textContent = lga.name;
+  const t2 = document.createElementNS(NS, "text");
+  t2.setAttribute("class", "lga-label lga-sub");
+  t2.setAttribute("x", lga.pole[0]); t2.setAttribute("y", lga.pole[1] + 17);
+  t2.style.fontSize = "calc(11px * var(--k))";
+  t2.textContent = lga.wards + " wards";
+  g.appendChild(t1); g.appendChild(t2);
+  gLabels.appendChild(g);
+  labelEls.push(g);
+});
+
+const selRing = document.createElementNS(NS, "path");
+selRing.setAttribute("class", "sel-ring");
+selRing.style.display = "none";
+gShapes.appendChild(selRing);
+
+/* ward dot placement — even spread over the LGA's interior grid, computed once
+   in §3 (see interiorGrid/spread in §2). Cached because drawWards() re-runs on
+   every simulation tick. */
+const wardPosCache = {};
+function wardPositions(lga){
+  if (!wardPosCache[lga.i]) wardPosCache[lga.i] = spread(lga.grid, lga.agentIds.length, lga.cell);
+  return wardPosCache[lga.i];
+}
+
+/* Nabordo home-ward marker. The senator was born at Nabordo on 2 Oct 1976; the
+   village sits in Toro's Jama'a/Zaranda ward, confirmed by the NABORDO
+   NORTH/SOUTH polling units in that ward's listing (DATA-SOURCES.md §5). No
+   public geometry exists below LGA level, so this rides the ward dot's
+   INDICATIVE position — it marks the right ward, not a surveyed point.
+
+   Three placement rules, each of which fails silently if broken:
+   - It goes in gShapes. drawWards() empties gWards with textContent = "" on
+     every simulation tick, so a marker parked there would vanish after ~7s and
+     look like a rendering bug. paintMap() only mutates the prebuilt shapeEls[]/
+     labelEls[], so appending to gShapes is safe.
+   - It is built HERE rather than up in §6 with the shapes: wardPositions() is a
+     hoisted declaration, but the wardPosCache const it closes over is not, so
+     calling it any earlier dies in the temporal dead zone.
+   - It resolves the ward BY NAME. Hardcoding an index would survive a ward-data
+     change and quietly point at the wrong village. */
+const HOME = { lga: "Toro", ward: "Jama'a/Zaranda", label: "Nabordo" };
+const homeMark = (() => {
+  const li = lgas.findIndex(l => l.name === HOME.lga);
+  if (li < 0) return null;
+  const lga = lgas[li];
+  const wi = lga.agentIds.findIndex(id => agents[id].ward === HOME.ward);
+  if (wi < 0) return null;              // ward renamed: show nothing rather than something wrong
+  const p = wardPositions(lga)[wi];
+  const g = document.createElementNS(NS, "g");
+  g.setAttribute("class", "home-mark");
+  // The label is decorative here; the ward itself is reachable as a real dot.
+  g.setAttribute("aria-hidden", "true");
+  const ring = document.createElementNS(NS, "circle");
+  ring.setAttribute("cx", p[0]); ring.setAttribute("cy", p[1]);
+  const t = document.createElementNS(NS, "text");
+  t.setAttribute("x", p[0]); t.setAttribute("y", p[1]);
+  t.textContent = HOME.label;
+  g.appendChild(ring); g.appendChild(t);
+  gShapes.appendChild(g);
+  return { el: g, lgaIndex: li };
+})();
+
+function applyView(){
+  svg.setAttribute("viewBox", `${view.x} ${view.y} ${view.w} ${view.h}`);
+  const k = view.w / W;
+  svg.style.setProperty("--k", k.toFixed(4));
+  gWards.querySelectorAll("circle.core").forEach(c => c.setAttribute("r", (7 * k).toFixed(2)));
+  gWards.querySelectorAll("circle.ward-halo").forEach(c => c.setAttribute("r", (13 * k).toFixed(2)));
+  gWards.querySelectorAll("text.ward-tag").forEach(t => {
+    const cy = parseFloat(t.parentNode.querySelector("circle.core").getAttribute("cy"));
+    t.setAttribute("y", (cy + 20 * k).toFixed(2));
+  });
+}
+function easeIO(t){ return t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+function tweenTo(x, y, w, h){
+  tweenFrom = { ...view }; Object.assign(target, { x, y, w, h });
+  tweenStart = performance.now(); if (!tweening){ tweening = true; requestAnimationFrame(step); }
+}
+function step(now){
+  const t = clamp((now - tweenStart) / 620, 0, 1), e = easeIO(t);
+  view.x = tweenFrom.x + (target.x - tweenFrom.x) * e;
+  view.y = tweenFrom.y + (target.y - tweenFrom.y) * e;
+  view.w = tweenFrom.w + (target.w - tweenFrom.w) * e;
+  view.h = tweenFrom.h + (target.h - tweenFrom.h) * e;
+  applyView();
+  if (t < 1) requestAnimationFrame(step); else tweening = false;
+}
+
+function drawWards(lga){
+  gWards.textContent = "";
+  if (!lga) return;
+  const pts = wardPositions(lga);
+  const k = view.w / W;
+  lga.agentIds.forEach((id, idx) => {
+    const a = agents[id], s = statusOf(a), p = pts[idx];
+    const g = document.createElementNS(NS, "g");
+    g.setAttribute("class", "ward-dot");
+    g.dataset.agent = id;
+    g.setAttribute("tabindex", "0");
+    g.setAttribute("role", "button");
+    g.setAttribute("aria-label", a.ward + " ward, " + a.name);
+    const halo = document.createElementNS(NS, "circle");
+    halo.setAttribute("class", "ward-halo"); halo.setAttribute("cx", p[0]); halo.setAttribute("cy", p[1]);
+    halo.setAttribute("r", 13 * k); halo.setAttribute("fill", COLOR[s]);
+    const core = document.createElementNS(NS, "circle");
+    core.setAttribute("class", "core"); core.setAttribute("cx", p[0]); core.setAttribute("cy", p[1]);
+    core.setAttribute("r", 7 * k); core.setAttribute("fill", COLOR[s]);
+    if (s === "red") core.setAttribute("filter", "url(#glow)");
+    const lab = document.createElementNS(NS, "text");
+    lab.setAttribute("class", "ward-tag");
+    lab.setAttribute("x", p[0]); lab.setAttribute("y", p[1] + 20 * k);
+    lab.style.fontSize = "calc(9.5px * var(--k))";
+    lab.textContent = a.ward;
+    g.appendChild(halo); g.appendChild(core); g.appendChild(lab);
+    gWards.appendChild(g);
+  });
+}
+
+function paintMap(){
+  // Fade the home-ward ring with its own LGA, so it does not float over muted
+  // terrain while a different LGA is drilled into.
+  if (homeMark) homeMark.el.classList.toggle("muted",
+    state.selected !== null && state.selected !== homeMark.lgaIndex);
+  lgas.forEach((lga, i) => {
+    const t = lgaTally(lga), s = lgaStatus(t), el = shapeEls[i];
+    const active = state.selected === null || state.selected === i;
+    el.setAttribute("fill", COLOR[s] + TINT[s][state.selected === i ? 1 : 0]);
+    el.setAttribute("stroke", COLOR[s]);
+    el.classList.toggle("muted", !active);
+    labelEls[i].style.opacity = state.selected === null ? 1 : 0;
+  });
+  if (state.selected !== null){
+    selRing.setAttribute("d", shapeEls[state.selected].getAttribute("d"));
+    selRing.style.display = "";
+  } else selRing.style.display = "none";
+}
+
+function selectLGA(i, fromList){
+  state.selected = i;
+  const lga = lgas[i], bb = bbox(lga.cell);
+  const w = bb.X - bb.x, h = bb.Y - bb.y;
+  const m = Math.max(w, h) * 0.22;
+  const cw = Math.max(w + m*2, (h + m*2) * (W/H));
+  const ch = cw * (H/W);
+  tweenTo((bb.x + bb.X)/2 - cw/2, (bb.y + bb.Y)/2 - ch/2, cw, ch);
+  drawWards(lga);
+  paintMap();
+  renderSidebar();
+  document.getElementById("backBtn").classList.add("on");
+  document.getElementById("mapTitleText").textContent = lga.name;
+  const t = lgaTally(lga);
+  document.getElementById("mapTitleSub").textContent =
+    `${lga.wards} wards · ${t.green} active · ${t.yellow} at risk · ${t.red} critical`;
+  if (fromList && window.innerWidth <= 960) showTab("mapPanel");
+  announce(lga.name + " opened. " + t.red + " critical wards.");
+}
+function resetView(){
+  state.selected = null;
+  tweenTo(0, 0, W, H);
+  gWards.textContent = "";
+  paintMap(); renderSidebar();
+  document.getElementById("backBtn").classList.remove("on");
+  document.getElementById("mapTitleText").textContent = "Bauchi State";
+  document.getElementById("mapTitleSub").textContent = `Battlefield · 20 LGAs · ${TOTAL_WARDS} wards`;
+}
+
+/* map interaction: click, hover tooltip, pan, wheel zoom */
+const tip = document.getElementById("tip");
+function showTip(html, ev){
+  tip.innerHTML = html; tip.classList.add("on");
+  const r = tip.getBoundingClientRect();
+  tip.style.left = clamp(ev.clientX + 14, 8, innerWidth - r.width - 8) + "px";
+  tip.style.top = clamp(ev.clientY + 14, 8, innerHeight - r.height - 8) + "px";
+}
+const hideTip = () => tip.classList.remove("on");
+
+svg.addEventListener("mousemove", ev => {
+  const shape = ev.target.closest(".lga-shape"), dot = ev.target.closest(".ward-dot");
+  if (dot){
+    const a = agents[+dot.dataset.agent], s = statusOf(a);
+    // .en, not bi(): the tooltip is 230px wide and this row already carries the
+    // stipend, so the Hausa would wrap it. It still reads the word out of STR
+    // rather than keeping a third copy of the green/yellow/red ternary.
+    showTip(`<b>${esc(a.ward)} — ${esc(a.name)}</b>
+      <div class="row">Last report ${ago(a.lastReport)}</div>
+      <div class="row" style="color:${INK[s]}">${STR[STATUS_KEY[s]].en} · stipend ${a.paymentStatus}</div>`, ev);
+  } else if (shape && state.selected === null){
+    const lga = lgas[+shape.dataset.i], t = lgaTally(lga);
+    showTip(`<b>${esc(lga.name)}</b>
+      <div class="row">${lga.wards} wards · ${t.green} active / ${t.yellow} at risk / ${t.red} critical</div>
+      <div class="row">${t.unpaid} unpaid stipends</div>`, ev);
+  } else hideTip();
+});
+svg.addEventListener("mouseleave", hideTip);
+
+let drag = null;
+svg.addEventListener("pointerdown", ev => {
+  /* ev.target is trustworthy HERE and nowhere afterwards. setPointerCapture on
+     the next line retargets every subsequent pointer event for this pointerId to
+     <svg> itself, so pointerup's ev.target is the root and closest(".lga-shape")
+     — which walks UP the tree — can only ever return null. Stash the real hit
+     element now. This is why map clicks silently selected nothing. */
+  drag = { x: ev.clientX, y: ev.clientY, vx: view.x, vy: view.y, moved: 0, hit: ev.target };
+  svg.setPointerCapture(ev.pointerId); svg.classList.add("dragging");
+});
+svg.addEventListener("pointermove", ev => {
+  if (!drag) return;
+  const r = svg.getBoundingClientRect(), sc = view.w / r.width;
+  const dx = (ev.clientX - drag.x) * sc, dy = (ev.clientY - drag.y) * sc;
+  drag.moved = Math.max(drag.moved, Math.abs(dx) + Math.abs(dy));
+  view.x = drag.vx - dx; view.y = drag.vy - dy;
+  Object.assign(target, view); applyView();
+});
+svg.addEventListener("pointerup", ev => {
+  const moved = drag ? drag.moved : 99, hit = drag ? drag.hit : null;
+  drag = null; svg.classList.remove("dragging");
+  if (moved > 6 || !hit) return;
+  const dot = hit.closest(".ward-dot");
+  if (dot){ openAgent(+dot.dataset.agent); return; }
+  const shape = hit.closest(".lga-shape");
+  if (shape){ const i = +shape.dataset.i; if (state.selected === i) return; selectLGA(i); }
+});
+svg.addEventListener("wheel", ev => {
+  ev.preventDefault();
+  const r = svg.getBoundingClientRect();
+  const mx = view.x + (ev.clientX - r.left) / r.width * view.w;
+  const my = view.y + (ev.clientY - r.top) / r.height * view.h;
+  const f = ev.deltaY > 0 ? 1.16 : 1/1.16;
+  const nw = clamp(view.w * f, W*0.06, W*1.25), nh = nw * (H/W);
+  view.x = mx - (mx - view.x) * (nw/view.w);
+  view.y = my - (my - view.y) * (nh/view.h);
+  view.w = nw; view.h = nh; Object.assign(target, view); applyView();
+}, { passive:false });
+svg.addEventListener("keydown", ev => {
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  const shape = ev.target.closest(".lga-shape"), dot = ev.target.closest(".ward-dot");
+  if (dot){ ev.preventDefault(); openAgent(+dot.dataset.agent); }
+  else if (shape){ ev.preventDefault(); selectLGA(+shape.dataset.i); }
+});
+
+/* ============================================================
+   7. SIDEBAR
+   ============================================================ */
+const lgaListEl = document.getElementById("lgaList");
+function matchesFilter(lga, t){
+  if (!state.filters.size) return true;
+  for (const f of state.filters){
+    if (f === "unpaid" ? t.unpaid > 0 : t[f] > 0) return true;
+  }
+  return false;
+}
+function renderSidebar(){
+  const q = state.query.trim().toLowerCase();
+  let shown = 0;
+  const html = lgas.map(lga => {
+    const t = lgaTally(lga);
+    if (!matchesFilter(lga, t)) return "";
+    let hitWard = "";
+    if (q && !lga.name.toLowerCase().includes(q)){
+      const w = lga.agentIds.map(id => agents[id]).find(a =>
+        a.ward.toLowerCase().includes(q) || a.name.toLowerCase().includes(q));
+      if (!w) return "";
+      hitWard = w.ward;
+    }
+    shown++;
+    const s = lgaStatus(t), n = lga.agentIds.length;
+    return `<button class="lga-item ${state.selected === lga.i ? "active" : ""}" data-i="${lga.i}">
+      <i class="dot ${s}"></i>
+      <span>
+        <span class="lga-name">${esc(lga.name)}</span>
+        <span class="lga-meta">${n} agents · ${t.green} in · ${t.yellow} late${hitWard ? " · match: " + esc(hitWard) : ""}</span>
+      </span>
+      <span class="lga-crit ${t.red ? "" : "zero"}">${t.red}</span>
+      <span class="paybar">
+        <i class="paid" style="width:${t.paid/n*100}%"></i>
+        <i class="partial" style="width:${t.partial/n*100}%"></i>
+        <i class="unpaid" style="width:${t.unpaid/n*100}%"></i>
+      </span>
+    </button>`;
+  }).join("");
+  lgaListEl.innerHTML = html || `<div class="empty">No local government matches that filter.</div>`;
+  document.getElementById("lgaCount").textContent = shown + " / 20";
+}
+lgaListEl.addEventListener("click", e => {
+  const b = e.target.closest(".lga-item"); if (b) selectLGA(+b.dataset.i, true);
+});
+document.getElementById("search").addEventListener("input", e => { state.query = e.target.value; renderSidebar(); });
+document.querySelectorAll(".f-chip").forEach(b => b.addEventListener("click", () => {
+  const f = b.dataset.f;
+  if (state.filters.has(f)) state.filters.delete(f); else state.filters.add(f);
+  b.setAttribute("aria-pressed", state.filters.has(f));
+  renderSidebar();
+}));
+
+/* ============================================================
+   8. RIGHT PANEL
+   ============================================================ */
+function renderRight(){
+  let g = 0, y = 0, r = 0, paid = 0, partial = 0, unpaid = 0, disbursed = 0, owed = 0, calls = 0, talk = 0;
+  agents.forEach(a => {
+    const s = statusOf(a); if (s === "green") g++; else if (s === "yellow") y++; else r++;
+    if (a.paymentStatus === "paid") paid++; else if (a.paymentStatus === "partial") partial++; else unpaid++;
+    disbursed += a.paymentAmount;
+    owed += STIPEND_FULL - a.paymentAmount;   // accumulated, not derived from disbursed
+    calls += a.calls.length;
+    a.calls.forEach(c => talk += c.durationInSeconds);
+  });
+  const n = agents.length;
+  document.getElementById("kAgents").textContent = n;
+  document.getElementById("kCoverage").textContent = Math.round(g/n*100) + "%";
+  document.getElementById("kCalls").textContent = calls;
+  document.getElementById("kTalk").textContent = talk < 60 ? talk + "s" : Math.round(talk/60) + "m";
+  // Constant across the session, but written here anyway so no future reader has to
+  // work out why one KPI is populated somewhere else. Costs nothing.
+  document.getElementById("kScale").textContent = TOTAL_PU.toLocaleString("en-NG");
+  document.getElementById("kScaleSub").textContent =
+    `Polling units · ${TOTAL_WARDS} wards · ${lgas.length} LGAs`;
+  document.getElementById("kOwed").textContent = naira(owed) + " outstanding";
+
+  document.getElementById("statusRows").innerHTML = [
+    ["green","Active wards", g, "Reported in the last 24 hours"],
+    ["yellow","At-risk wards", y, "Silent 24–48 hours"],
+    ["red","Critical wards", r, "Silent more than 48 hours"]
+  ].map(([c,l,v]) => `<div class="status-row">
+      <i class="dot ${c}"></i><span class="lbl">${l}</span><span class="n" style="color:${INK[c]}">${v}</span>
+      <span class="mini-bar"><i style="width:${v/n*100}%;background:${COLOR[c]}"></i></span>
+    </div>`).join("");
+
+  document.getElementById("zoneRows").innerHTML = ZONES.map(z => {
+    // Sum the per-LGA tallies and hand the result to lgaStatus() untouched — it
+    // takes a plain tally object, so the zone dot uses the app's ONE status rule
+    // rather than a second one invented here.
+    const t = z.lgas.reduce((s, l) => { const q = lgaTally(l);
+      for (const k in s) s[k] += q[k]; return s; },
+      { green:0, yellow:0, red:0, paid:0, partial:0, unpaid:0 });
+    const w = z.lgas.reduce((s, l) => s + l.wards, 0), zs = lgaStatus(t);
+    return `<div class="status-row zone-row">
+      <i class="dot ${zs}"></i>
+      <span class="lbl">${esc(z.name)}${z.home ? ` <span class="home">Home</span>` : ""}</span>
+      <span class="n" style="color:${INK[zs]}">${t.green}<span class="of">/${w}</span><span class="up"> · ${t.unpaid} unpaid</span></span>
+      <span class="mini-bar"><i style="width:${t.green/w*100}%;background:${COLOR[zs]}"></i></span>
+    </div>`;
+  }).join("");
+
+  const ranked = lgas.slice().sort((a,b) => b.agentIds.length - a.agentIds.length);
+  const rows = state.payAll ? lgas.slice().sort((a,b) => lgaTally(b).unpaid - lgaTally(a).unpaid) : ranked.slice(0,5);
+  document.getElementById("payChart").innerHTML = rows.map(lga => {
+    const t = lgaTally(lga), c = lga.agentIds.length;
+    return `<div class="pay-row">
+      <div class="top"><span>${esc(lga.name)}</span><span>${t.paid}/${c} paid</span></div>
+      <div class="stack">
+        <i class="paid" style="width:${t.paid/c*100}%"></i>
+        <i class="partial" style="width:${t.partial/c*100}%"></i>
+        <i class="unpaid" style="width:${t.unpaid/c*100}%"></i>
+      </div></div>`;
+  }).join("");
+
+  const watch = agents.filter(a => statusOf(a) === "red")
+    .sort((a,b) => a.lastReport - b.lastReport).slice(0, 10);
+  document.getElementById("watchlist").innerHTML = watch.length ? watch.map(a =>
+    `<button class="watch-item" data-agent="${a.id}">
+      <span class="nm">${esc(a.name)}</span>
+      <span class="ag">${Math.floor((Date.now()-a.lastReport)/HOUR)}h</span>
+      <span class="lo">${esc(a.ward)} · ${esc(a.lga)}</span>
+      <span class="cta">Call</span>
+    </button>`).join("")
+    : `<div class="empty">Every ward has reported in the last 48 hours.</div>`;
+
+  document.getElementById("feed").innerHTML = state.feed.length ? state.feed.map(f =>
+    `<div class="feed-item">
+      <i class="dot ${f.s}"></i>
+      <span class="m"><b>${esc(f.ward)}</b> ${f.msg}</span>
+      <span class="t">${f.t}</span>
+    </div>`).join("")
+    : `<div class="empty">Waiting for the next reporting cycle.</div>`;
+}
+document.getElementById("watchlist").addEventListener("click", e => {
+  const b = e.target.closest(".watch-item"); if (b) openAgent(+b.dataset.agent);
+});
+document.getElementById("payToggle").addEventListener("click", e => {
+  state.payAll = !state.payAll;
+  e.target.textContent = state.payAll ? "Top 5 only" : "Show all";
+  renderRight();
+});
+
+/* ============================================================
+   9. AGENT MODAL + CALL TIMER
+   ============================================================ */
+const scrim = document.getElementById("scrim");
+let timerInt = null, callStart = 0, lastFocus = null;
+
+function openAgent(id){
+  const a = agents[id];
+  state.activeAgent = a;
+  lastFocus = document.activeElement;
+  const s = statusOf(a);
+  document.getElementById("mAvatar").textContent = a.name.split(" ").map(x => x[0]).join("").slice(0,2);
+  // set, not toggle — the modal is reused across agents of differing status
+  document.getElementById("mAvatar").className = "avatar " + s;
+  document.getElementById("mAvatar").style.background = COLOR[s];
+  document.getElementById("mName").textContent = a.name;
+  // innerHTML, not textContent, because bi() returns lang-tagged markup — which is
+  // why esc() on the agent-derived ward and LGA names is mandatory here.
+  document.getElementById("mLoc").innerHTML =
+    `${esc(a.ward)} ${STR.ward.en} · ${esc(a.lga)} ${STR.lga.en}` +
+    `<span class="loc-ha"><span lang="ha">${esc(STR.ward.ha)}</span> · ` +
+    `<span lang="ha">${esc(STR.lga.ha)}</span></span>`;
+  document.getElementById("mLast").textContent = ago(a.lastReport);
+  const st = document.getElementById("mStatus");
+  st.className = "pill " + s;
+  // innerHTML, because bi() returns a lang-tagged span. Safe without esc() here
+  // and only here: the argument is STATUS_KEY[s], a fixed key off a derived
+  // status, so nothing agent-derived reaches this string.
+  st.innerHTML = bi(STATUS_KEY[s]);
+  const ph = document.getElementById("mPhone");
+  ph.textContent = a.phone; ph.href = "tel:" + a.phone;
+  document.getElementById("mPay").innerHTML =
+    `<span class="pill ${a.paymentStatus === "paid" ? "green" : a.paymentStatus === "partial" ? "yellow" : "red"}">${bi(a.paymentStatus)}</span>
+     <span style="color:var(--dim);font-family:var(--mono);font-size:12px;margin-left:6px">${naira(a.paymentAmount)}</span>`;
+  document.getElementById("markPaid").disabled = a.paymentStatus === "paid";
+  resetTimer();
+  renderHistory();
+  scrim.classList.add("on");
+  document.getElementById("startCall").focus();
+}
+function renderHistory(){
+  const a = state.activeAgent;
+  const el = document.getElementById("mHistory");
+  const sum = document.getElementById("mCallSum");
+  if (!a.calls.length){ el.innerHTML = `<div class="empty">No calls logged for this agent.</div>`; sum.textContent = ""; return; }
+  const total = a.calls.reduce((s,c) => s + c.durationInSeconds, 0);
+  sum.textContent = a.calls.length + (a.calls.length === 1 ? " call · " : " calls · ") + mmss(total);
+  el.innerHTML = a.calls.slice().reverse().slice(0,6).map(c =>
+    `<div class="hist-row"><span class="d">${new Date(c.timestamp).toLocaleString("en-GB",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"})}</span>
+     <span class="s">${mmss(c.durationInSeconds)}</span></div>`).join("");
+}
+function resetTimer(){
+  clearInterval(timerInt); timerInt = null;
+  document.getElementById("timer").textContent = "00:00";
+  document.getElementById("timer").classList.remove("live");
+  document.getElementById("startCall").disabled = false;
+  document.getElementById("endCall").disabled = true;
+  document.getElementById("callHint").textContent = "Duration is logged automatically. No notes are captured.";
+}
+document.getElementById("startCall").addEventListener("click", () => {
+  callStart = Date.now();
+  document.getElementById("timer").classList.add("live");
+  document.getElementById("startCall").disabled = true;
+  document.getElementById("endCall").disabled = false;
+  document.getElementById("callHint").textContent = "Call in progress — press End call when you hang up.";
+  timerInt = setInterval(() => {
+    document.getElementById("timer").textContent = mmss(Math.floor((Date.now() - callStart)/1000));
+  }, 250);
+  // on a phone, place the call as well as start the clock
+  try {
+    if (matchMedia("(pointer: coarse)").matches) window.location.href = "tel:" + state.activeAgent.phone;
+  } catch(e){}
+});
+document.getElementById("endCall").addEventListener("click", () => {
+  const dur = Math.max(1, Math.floor((Date.now() - callStart)/1000));
+  state.activeAgent.calls.push({ agentId: state.activeAgent.id, durationInSeconds: dur, timestamp: Date.now() });
+  persist();
+  resetTimer();
+  renderHistory();
+  renderRight();
+  announce("Call logged: " + mmss(dur));
+});
+document.getElementById("markPaid").addEventListener("click", () => {
+  const a = state.activeAgent;
+  a.paymentStatus = "paid"; a.paymentAmount = STIPEND_FULL; a.markedPaid = true;
+  persist(); openAgent(a.id); renderRight(); renderSidebar();
+});
+function closeModal(){
+  if (timerInt){
+    if (!confirm("A call is still running. Close and discard the timer?")) return;
+  }
+  clearInterval(timerInt); timerInt = null;
+  scrim.classList.remove("on");
+  state.activeAgent = null;
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+document.getElementById("closeModal").addEventListener("click", closeModal);
+document.getElementById("closeModal2").addEventListener("click", closeModal);
+scrim.addEventListener("click", e => { if (e.target === scrim) closeModal(); });
+
+/* ============================================================
+   10. SIMULATION ENGINE
+   ============================================================ */
+function pushFeed(ward, lga, msg, s){
+  state.feed.unshift({ ward, lga, msg, s, t: new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}) });
+  if (state.feed.length > 14) state.feed.pop();
+}
+function toast(a, hours){
+  const wrap = document.getElementById("toasts");
+  const el = document.createElement("div");
+  el.className = "toast";
+  el.innerHTML = `<i class="dot red"></i><div class="m"><b>${esc(a.ward)} has gone dark</b>
+    <span>${esc(a.name)} · ${esc(a.lga)} · silent ${hours}h</span></div>`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.classList.add("out"); setTimeout(() => el.remove(), 320); }, 5200);
+  while (wrap.children.length > 3) wrap.firstChild.remove();
+}
+function tick(){
+  if (state.paused) return;
+  const count = 1 + Math.floor(Math.random()*3);
+  let changed = false;
+  for (let i = 0; i < count; i++){
+    const a = agents[Math.floor(Math.random()*agents.length)];
+    const before = statusOf(a);
+    if (Math.random() < 0.6){
+      a.lastReport = Date.now();
+      state.reports++;
+      pushFeed(a.ward, a.lga, "checked in from " + a.lga, "green");
+    } else {
+      const h = 50 + Math.random()*30;
+      a.lastReport = Date.now() - h*HOUR;
+      pushFeed(a.ward, a.lga, "missed report · silent " + Math.round(h) + "h", "red");
+      if (before !== "red") toast(a, Math.round(h));
+    }
+    changed = true;
+  }
+  if (changed) refresh();
+  document.getElementById("reportCount").textContent = state.reports;
+}
+function refresh(){
+  paintMap();
+  if (state.selected !== null){
+    drawWards(lgas[state.selected]);
+    const t = lgaTally(lgas[state.selected]);
+    document.getElementById("mapTitleSub").textContent =
+      `${lgas[state.selected].wards} wards · ${t.green} active · ${t.yellow} at risk · ${t.red} critical`;
+  }
+  renderSidebar();
+  renderRight();
+  if (state.activeAgent){
+    document.getElementById("mLast").textContent = ago(state.activeAgent.lastReport);
+    const s = statusOf(state.activeAgent), st = document.getElementById("mStatus");
+    st.className = "pill " + s;
+    st.innerHTML = bi(STATUS_KEY[s]);   // same single source as openAgent()
+  }
+}
+let simInt = setInterval(tick, state.speed);
+function setSpeed(ms){
+  state.speed = ms; clearInterval(simInt); simInt = setInterval(tick, ms);
+  document.getElementById("speedBtn").textContent = (ms/1000) + "s";
+}
+document.getElementById("speedBtn").addEventListener("click", () => {
+  const opts = [3000, 7000, 15000];
+  setSpeed(opts[(opts.indexOf(state.speed) + 1) % opts.length]);
+});
+document.getElementById("simBtn").addEventListener("click", e => {
+  state.paused = !state.paused;
+  document.getElementById("clockChip").classList.toggle("paused", state.paused);
+  e.currentTarget.innerHTML = state.paused
+    ? '<svg class="ico" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"></path></svg>'
+    : '<svg class="ico" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"></rect><rect x="14" y="5" width="4" height="14" rx="1"></rect></svg>';
+  e.currentTarget.title = state.paused ? "Resume live simulation" : "Pause live simulation";
+});
+
+/* ============================================================
+   11. CHROME: clock, export, tabs, keys, login
+   ============================================================ */
+setInterval(() => {
+  document.getElementById("clock").textContent = new Date().toLocaleTimeString("en-GB");
+  // relative times drift as real minutes pass
+  if (state.activeAgent) document.getElementById("mLast").textContent = ago(state.activeAgent.lastReport);
+}, 1000);
+setInterval(refresh, 60000); // recompute statuses as wards age past thresholds
+
+document.getElementById("exportBtn").addEventListener("click", () => {
+  const rows = [["agent_id","name","lga","ward","phone","payment_status","call_timestamp","duration_seconds"]];
+  agents.forEach(a => a.calls.forEach(c => rows.push([
+    a.id, a.name, a.lga, a.ward, a.phone, a.paymentStatus, new Date(c.timestamp).toISOString(), c.durationInSeconds
+  ])));
+  if (rows.length === 1){ announce("No calls logged yet."); alert("No calls have been logged yet."); return; }
+  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  const a = document.createElement("a");
+  a.href = url; a.download = "prp-call-log-" + new Date().toISOString().slice(0,10) + ".csv";
+  a.click(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+});
+
+document.getElementById("backBtn").addEventListener("click", resetView);
+document.getElementById("logoutBtn").addEventListener("click", () => {
+  document.getElementById("app").classList.remove("on");
+  const l = document.getElementById("login");
+  l.classList.remove("hide"); l.style.display = "grid";
+  startMottos();   // the card is visible again; pairs with stopMottos() in enter()
+});
+
+/* About. Chrome, like login/export/tabs — not a §13: §12 is a self-contained IIFE
+   and stays last. Its own scrim and its own focus memory: sharing #scrim would pull
+   in closeModal()'s running-call confirm, and sharing lastFocus (§9) would let one
+   dialog's close steal the other's focus target. */
+const aboutScrim = document.getElementById("aboutScrim");
+let aboutLastFocus = null;
+function openAbout(){
+  aboutLastFocus = document.activeElement;
+  aboutScrim.classList.add("on");
+  document.getElementById("closeAbout").focus();
+}
+function closeAbout(){
+  aboutScrim.classList.remove("on");
+  if (aboutLastFocus && aboutLastFocus.focus) aboutLastFocus.focus();
+}
+document.getElementById("aboutBtn").addEventListener("click", openAbout);
+document.getElementById("closeAbout").addEventListener("click", closeAbout);
+document.getElementById("closeAbout2").addEventListener("click", closeAbout);
+aboutScrim.addEventListener("click", e => { if (e.target === aboutScrim) closeAbout(); });
+
+function showTab(id){
+  document.querySelectorAll("main .panel").forEach(p => p.classList.toggle("shown", p.id === id));
+  document.querySelectorAll("#tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === id));
+}
+document.querySelectorAll("#tabs button").forEach(b => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+function announce(msg){ document.getElementById("live").textContent = msg; }
+addEventListener("resize", () => {
+  if (innerWidth <= 960 && !document.querySelector("main .panel.shown")) showTab("mapPanel");
+});
+
+addEventListener("keydown", e => {
+  if (e.key === "Escape"){
+    if (aboutScrim.classList.contains("on")) closeAbout();
+    else if (scrim.classList.contains("on")) closeModal();
+    else if (state.selected !== null) resetView();
+  }
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT"){ e.preventDefault(); document.getElementById("search").focus(); }
+  // The About guard is not symmetry for its own sake: without it, `r` behind an
+  // open dialog resets the map the user cannot see it happen to.
+  if ((e.key === "r" || e.key === "R") && document.activeElement.tagName !== "INPUT"
+      && !scrim.classList.contains("on") && !aboutScrim.classList.contains("on")) resetView();
+});
+
+/* Login-card slogan rotation. [0] is the blueprint's own line (EN DASH, U+2013 — the
+   file shipped with an em-dash); the four after it are the real PRP slogans taken
+   from prpng.org during Stage 5, not invented. */
+const MOTTOS = [
+  "Bauchi Peoples Redemption – Rescue & Rebuild",
+  "Redemption for Every Nigerian",
+  "Justice · Equality · Democracy",
+  "People's Power · National Unity",
+  "Victory To The People"
+];
+let mottoInt = null, mottoIx = 0;
+/* Deliberately NOT aria-live: a decorative slogan announced every six seconds is
+   hostile, and the card's real content is the two fields and the button. */
+function startMottos(){
+  // Reduced motion means "no", not "less" (same rule as §12). And note the global
+  // reduce block collapses every transition to .01ms, so a rotation left running
+  // here would hard-flicker the text every 6s — worse than what it replaced.
+  if (mottoInt || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  const el = document.getElementById("motto");
+  mottoInt = setInterval(() => {
+    el.classList.add("fade");
+    setTimeout(() => {                       // swap at the midpoint of the crossfade
+      mottoIx = (mottoIx + 1) % MOTTOS.length;
+      el.textContent = MOTTOS[mottoIx];
+      el.classList.remove("fade");
+    }, 500);
+  }, 6000);
+}
+function stopMottos(){ clearInterval(mottoInt); mottoInt = null; }
+startMottos();
+
+function enter(){
+  // Stop the rotation before the card is hidden, or it writes to an invisible node
+  // for the rest of the session. The logout handler restarts it — without that pair
+  // the motto is frozen the moment anyone logs out once.
+  stopMottos();
+  const l = document.getElementById("login");
+  l.classList.add("hide");
+  setTimeout(() => { l.style.display = "none"; }, 500);
+  document.getElementById("app").classList.add("on");
+  if (window.innerWidth <= 960) showTab("mapPanel");
+  applyView(); paintMap(); renderSidebar(); renderRight();
+}
+document.getElementById("enterBtn").addEventListener("click", enter);
+document.getElementById("login").addEventListener("keydown", e => { if (e.key === "Enter") enter(); });
+
+document.getElementById("mapTitleSub").textContent = `Battlefield · 20 LGAs · ${TOTAL_WARDS} wards`;
+applyView();
+
+/* ============================================================
+   12. PHOTO-FOLLOWER CURSOR
+   ============================================================ */
+/* A badge that trails the pointer. Four constraints, every one load-bearing:
+
+   - Under (prefers-reduced-motion:reduce) or (pointer:coarse) it is ABSENT, not
+     hidden. Reduced-motion means "no", not "less"; and on a touch device there
+     is no cursor to follow, so a permanent rAF loop would be pure battery cost
+     for an effect nobody can see. Returning before createElement is what makes
+     that true of the DOM and not just of the paint.
+   - aria-hidden + pointer-events:none (CSS). Without the first a screen reader
+     announces a decorative disc; without the second a 46px element sitting on
+     the cursor eats every click in the app, starting with the 7px ward dots.
+   - The rAF loop PARKS when it catches up, and restarts on the next move.
+     applyView() already runs on every frame of a camera tween and on every
+     unthrottled pointermove during a drag — a loop that never sleeps would
+     contend with step() (§6) for exactly the frames the map most needs.
+   - It listens on document, not on #map. The SVG takes pointer capture during a
+     drag (see "the pointer-capture trap" in §6), so a map-scoped listener goes
+     quiet the moment you grab the map — which is when the badge is most visible.
+
+   Only translate3d is written per frame, so the transform stays on the
+   compositor and never triggers layout. Centring is CSS's job (the negative
+   margin), which keeps the badge's size in one place instead of two. */
+(() => {
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  if (matchMedia("(pointer:coarse)").matches) return;
+
+  const pfc = document.createElement("div");
+  pfc.id = "pfc";
+  // aria-hidden stays: the face is decoration, and the badge carries no text
+  // now that --portrait paints it. Nothing here writes textContent — the disc
+  // is a background, so there is no node for a screen reader to find anyway.
+  pfc.setAttribute("aria-hidden", "true");
+  document.body.appendChild(pfc);
+
+  const OFF = 22, EASE = .16;      // trail below-right, ~6 frames to settle
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0, seen = false;
+
+  // Named follow(), not step(): §6 already owns a global step() for the camera
+  // tween, and two identically-named rAF drivers is a trap for the next reader.
+  const follow = () => {
+    const dx = tx - x, dy = ty - y;
+    x += dx * EASE; y += dy * EASE;
+    pfc.style.transform = `translate3d(${x}px,${y}px,0)`;
+    if (dx * dx + dy * dy < .05){ raf = 0; return; }   // settled — park the loop
+    raf = requestAnimationFrame(follow);
+  };
+
+  document.addEventListener("pointermove", ev => {
+    tx = ev.clientX + OFF; ty = ev.clientY + OFF;
+    // First sighting: jump rather than glide in from 0,0 across the whole screen.
+    if (!seen){ seen = true; x = tx; y = ty; pfc.classList.add("on"); }
+    if (!raf) raf = requestAnimationFrame(follow);
+  }, { passive: true });
+
+  // Leaving the window: fade out rather than strand the badge against an edge.
+  const root = document.documentElement;
+  root.addEventListener("pointerleave", () => pfc.classList.remove("on"));
+  root.addEventListener("pointerenter", () => { if (seen) pfc.classList.add("on"); });
+})();
+</script>
+</body>
+</html>

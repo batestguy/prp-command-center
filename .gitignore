@@ -1,0 +1,21 @@
+# Local tooling
+.claude/settings.local.json
+_build/node_modules/
+
+# Regenerable harness output — docs/img/ is the curated set that ships
+_build/shots/
+
+# Stage snapshots. Git is the undo mechanism now.
+*.bak
+
+# Client documents, deliberately unpublished (see README "What is not in this repo").
+# The first line is escaped: the filename genuinely starts with '#', which is
+# gitignore's comment character, so an unescaped line is a silent no-op and the
+# workstation ops manual ships. Confirm with: git check-ignore -v '###PYTHON_R_ENVIRONMENTS_REPORT.txt'
+\###PYTHON_R_ENVIRONMENTS_REPORT.txt
+First instructions.txt
+Shehu-Buba-2027-Command-Center.pdf
+_build/pitch.html
+
+# Raw third-party page scrape. wards.json and wards-report.txt carry the derived evidence.
+_build/index.html.txt
